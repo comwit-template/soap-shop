@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { imageSchema } from "./image";
+import { thicknessOf } from "./cut";
 import { emptyProductDetail, productDetailSchema } from "./product-detail";
 
 export const entityId = z.string().uuid();
@@ -72,6 +73,12 @@ export const productSchema = z
           path: ["skus"],
           message: "옵션 이름이 중복됩니다.",
         });
+      if (value.detail.bar && !thicknessOf(sku.options))
+        ctx.addIssue({
+          code: "custom",
+          path: ["skus"],
+          message: "두께 옵션을 2.5cm 처럼 적어 주세요.",
+        });
       codes.add(sku.code);
       options.add(key);
       if (sku.id) ids.add(sku.id);
@@ -106,6 +113,13 @@ export const addressSchema = z.object({
   detail: z.string().trim().max(200),
   memo: z.string().trim().max(200).default(""),
 });
+/** 같은 상자에 든 줄을 잇는 짧은 표식. 상자에 담지 않으면 빈 글. */
+export const boxKey = z
+  .string()
+  .max(40)
+  .regex(/^[a-zA-Z0-9-]*$/);
+export const lineKey = ({ skuId, box }: { skuId: string; box?: string }) =>
+  box ? `${skuId}:${box}` : skuId;
 export const checkoutSchema = z
   .object({
     expectedTotal: money.optional(),
@@ -114,6 +128,7 @@ export const checkoutSchema = z
         z.object({
           skuId: entityId,
           quantity: z.number().int().min(1).max(99),
+          box: boxKey.optional(),
         }),
       )
       .min(1)
@@ -122,11 +137,11 @@ export const checkoutSchema = z
     requestKey,
   })
   .superRefine((value, ctx) => {
-    if (new Set(value.items.map((i) => i.skuId)).size !== value.items.length)
+    if (new Set(value.items.map(lineKey)).size !== value.items.length)
       ctx.addIssue({
         code: "custom",
         path: ["items"],
-        message: "중복 SKU는 수량을 합쳐서 주문해주세요.",
+        message: "같은 상품은 수량을 합쳐서 주문해주세요.",
       });
   });
 export const confirmSchema = z.object({
@@ -203,10 +218,11 @@ export function optionKey(options: SkuOption[]): string {
 export {
   formatMoney,
   formatPriceRange,
+  formatPriceFrom,
   formatOptions,
   formatOrderNumber,
 } from "./format";
-export const emptyPage = <T,>() => ({
+export const emptyPage = <T>() => ({
   items: [] as T[],
   total: 0,
   page: 1,
@@ -219,4 +235,22 @@ export {
   productDetailSchema,
   type ProductDetail,
 } from "./product-detail";
+export {
+  batchOf,
+  BOX_PIECES,
+  boxProblem,
+  cutPrice,
+  groupBoxes,
+  leastGrams,
+  pieceOf,
+  priceByCut,
+  shipsOn,
+  THICKNESS,
+  thicknessLabel,
+  thicknessOf,
+  type Bar,
+  type Batch,
+  type CutPiece,
+  type SoapLook,
+} from "./cut";
 export type * from "./types";

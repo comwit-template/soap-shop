@@ -1,4 +1,4 @@
-import { formatMoney, type CartView } from "@/lib/commerce";
+import { formatMoney, pieceOf, type CartView } from "@/lib/commerce";
 import type { MockData } from "./data";
 
 export function cartView(db: MockData, quantities = db.cart): CartView {
@@ -9,6 +9,8 @@ export function cartView(db: MockData, quantities = db.cart): CartView {
       if (quantity > 0)
         items.push({
           skuId: sku.id,
+          box: "",
+          cut: pieceOf(product.detail, sku.options),
           productId: product.id,
           image: product.images[0] ?? null,
           name: product.name,

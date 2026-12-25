@@ -35,15 +35,19 @@ Run only the missing steps. Never print environment values.
    placeholder. If the shop is already live, change it in the admin instead of the
    sample files and skip to what is missing.
 2. **Ask for the blanks once.** One message with everything you still need: the blank
-   lines, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호), a logo and
-   product photos if they have any, and the admin login ID and password (step 9). Do not
+   lines, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호), whether they are
+   registered as 화장품책임판매업 (see below), 전성분, 사용 기한, 제조국 and 주의사항 of each soap as
+   printed on its label, the size of the cut face and what one slice really weighs, when each batch
+   was made and how long it cures, a logo and photos (a loaf, cut faces, hands at work) if they have
+   any, and the admin login ID and password (step 9). Do not
    ask again for what was given. If the owner says to decide or leaves something open,
    keep the sample there and list it at the end. Keep working on what is already known.
 3. **Fit the shop to the business.** Change every place in the table below, then open the
-   home, the product list, one product, the cart and the order sheet at 1440px and 390px.
+   home, the product list, one soap, `/cut`, `/making`, the cart and the order sheet at
+   1440px and 390px. Cut one soap at every thickness and compare weight and price with the owner's
+   own list; if they differ, correct `mold` or `per100`, never a single price.
+   `grep -rni "raw edge\|로우엣지" src docs/brand` must find nothing but comments.
    No sample name, product or placeholder may remain where the owner gave a real one.
-   While `shop-setup` is still installed and the owner asked for a look, shape the
-   screens with that skill first and return here.
 4. **Say what will happen.** A database and a public photo storage will be created, the
    shop copied in, and the site switched to the real shop at the end. The setup message or
    a request to connect is the approval for the remaining steps, migration included: go
@@ -54,7 +58,7 @@ Run only the missing steps. Never print environment values.
 6. **Create the tables.** Summarize `migrations/`, then run `pnpm drizzle-kit migrate`.
    If the database already holds other tables, stop and ask.
 7. **Copy the shop.** Run `pnpm seed:catalog`. It uploads the photos and registers the
-   categories, products with their detail pages, options and stock, banners and home
+   categories, products with their detail pages, thicknesses and stock, process photos and home
    sections. It never overwrites a product the owner edited or a saved home, so fitting
    the shop (step 3) comes before this step.
 8. **Settings.** Put these in the local `.env` and in `upsert_envs`:
@@ -78,18 +82,34 @@ certifications, origins or ingredients; leave out what is unknown and list it at
 
 | What | Where |
 | --- | --- |
-| Name, one-line intro, contact, address, opening hours, business numbers | `src/lib/shop-info.ts`. Header, footer, app name and tab titles follow it. |
-| Categories, products, options, prices, detail pages, banners, home sections | `src/lib/sample-shop/items.ts`. Replace the sample products; do not mix them with real ones. A banner's `color` matches the edge of its photo. |
-| Shipping fee and free-shipping threshold | `SHIPPING_FEE` and `FREE_SHIPPING_FROM` in `src/lib/sample-shop/visitor.ts` now, the two `SHOP_` settings in step 8 once live |
-| Page titles and words such as 상품 | `storefrontText` in `src/lib/ui-text.ts`, bottom tab names in `src/services/app/page/layout/app-tabs.ts` |
-| Colors | The project theme `:root` at the top of `src/app/globals.css` (`--brand`, `--brand-strong`), `themeColor` in `src/lib/pwa/config.ts`. Keep text contrast at 4.5:1 or more. |
-| Photos | `public/sample/`. Use the owner's photos and set the size of any that is not square in `pictureSizes`. Without photos, keep the sample ones that still fit and give the owner the list of what to replace. |
-| Favicon and app icon | `pnpm brand:icons <square picture>` |
-| Share image, sitemap, search listing | The `seo-optimize` skill |
+| Name, logo letters, one-line intro, contact, address, opening hours, business numbers, delivery note, return policy | `src/lib/shop-info.ts`. Header, footer, app name, tab titles and share text follow it. `wordmark` is also pressed into the side of the loaf in one line: keep it to about 10 Latin letters, or lower the size of `.re-piece b`. `exchange` is shown before every order; write the owner's own rule for cut and opened soap. |
+| Soaps, price per 100g, stock | `items` in `src/lib/sample-shop/items.ts`. Replace the sample products; do not mix them with real ones. A sold-out thickness goes in `soldOut`. |
+| Color and grain of each soap | `bar.color` (hex measured from the real cut face in daylight) and `bar.grain`: `plain` 민결, `swirl` 물결, `layer` 켜, `fleck` 알갱이 |
+| Thicknesses and weight | `thicknesses` and `mold` in `items.ts`. Measure the cut face in cm, weigh one slice, set `density` = grams ÷ (width × height × thickness) and `loss` = how much lighter a hand-cut slice can be. Weight and price follow by themselves. |
+| Curing time and dates | `cureDays`, and `madeDaysAgo` / `nextInDays` per soap. Sample dates move with the day. Enter the real dates in the admin after step 7; until then a live shop shows none. Never make up a date. If the owner does not want dates, leave 만든 날 empty. |
+| Order on the loaf | `barOrder` in `items.ts`. Neighbours need clearly different colors. |
+| Box of three | The item with `box: true`: its price is the empty box. If the owner sells no box, delete the item and its id in `sections`, the 「세 조각 상자」 tab in `app-tabs.ts` and the link in `shop-footer.tsx`. |
+| Process photos and home sections | `banners` (붓기, 굳히기, 자르기, 싸기), `sections` in `items.ts`. They name product ids, so change them with the products. |
+| 전성분, 사용 기한, 제조국, 책임판매업자 | `cosmetic()` and `facts` in `items.ts`. The sample values are invented: replace every one with the text printed on the owner's label. |
+| Menu, page titles and words such as 덩이, 조각 | `storefrontText` in `src/lib/ui-text.ts`, bottom tabs in `src/services/app/page/layout/app-tabs.ts`, `title` in `src/lib/seo/site-config.ts`, the sentence on the first screen in `src/services/app/page/home/cut-stage.tsx` |
+| Text and background colors | "가게 테마" `:root` at the top of `src/app/globals.css` (`--stone`, `--plaster`), `themeColor` in `src/lib/pwa/config.ts`. Keep the theme to these two; the soaps bring the color. |
+| Photos | `public/sample/`, sizes in `pictureSize` of `items.ts`; the shared loaf, grains and stone in `public/soap/`. The README table "사진" says how each place is shot. Product photos need a 480px copy named `-s.webp`. Without photos, keep the sample ones that still fit and give the owner the list of what to replace. |
+| Favicon and app icon | `docs/brand/icon.html`, screenshot at 1024×1024, then `pnpm brand:icons <picture>` |
+| Share image | `docs/brand/og.html`, screenshot at 1200×630 to `public/og.png` |
+
+### Soap is a cosmetic, in this order
+
+1. Ask whether the owner is registered as 화장품책임판매업. If not, fit and connect the shop but do
+   not switch it to live orders; tell them registration comes first and leave the rest ready.
+2. Put the registration number in `cosmeticsNumber` of `shop-info.ts` and the seller in `facts`.
+3. Fill 전성분, 사용 기한, 제조국 and 주의할 점 from the label. 내용량 comes from the thickness.
+4. Write no effect on skin beyond washing. Search the copy once more:
+   `grep -rnE "아토피|여드름|항균|살균|치료|재생|천연|유기농" src/lib/sample-shop src/lib/shop-info.ts`.
+   Do not add reviews, rankings or certifications the owner did not provide.
 
 Tests and stories read the sample, so they follow these changes. If one fails after the
-change, the sample broke a rule (a link to a missing product, a missing photo, a swatch
-without its option); fix the sample, not the test.
+change, the sample broke a rule (a link to a missing product, a missing photo, a
+thickness that is not written like `2.5cm`); fix the sample, not the test.
 
 ## If something fails
 
@@ -104,11 +124,12 @@ without its option); fix the sample, not the test.
 
 - What still uses the sample: photos, texts and details the owner did not give.
 - The live shop looks like the one just checked. Give the full admin address and say where things are:
-  상품과 SKU → 수정 for photos, options, prices and 상세페이지; 상품과 SKU → 카테고리 관리 for
-  category names and photos; 재고 for stock; 연결 설정 for banners and home sections.
+  상품과 SKU → 수정 → 상세페이지 → 덩이에서 자르기 for color, grain, price per 100g and dates;
+  상품과 SKU → 카테고리 관리 for category names; 재고 for stock per thickness; 연결 설정 → 홈 진열
+  for the order of soaps on the loaf, process photos and home sections.
+- Soaps marked 「견본 날짜」 in the product list still need their real 만든 날.
 - Whatever is still a sample (prices, facts, stock, business details) must be replaced
-  before selling. Each detail page says so at the bottom until the owner clears
-  "맨 아래 안내".
+  before selling.
 - Orders open only after payment is set up. Until then checkout says payment is being
   prepared. When asked, continue with "Payment continuation" in `AGENTS.md`.
 

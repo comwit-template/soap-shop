@@ -8,6 +8,7 @@ import {
 import {
   storefrontSchema,
   emptyStorefront,
+  shelve,
   type StorefrontView,
 } from "@/lib/storefront";
 import {
@@ -46,13 +47,20 @@ async function _find(): Promise<StorefrontView> {
         ).filter((product) => product !== null),
       })),
     );
+    const categories = (await catalogRepository.findCategories()).map(
+      presentCategory,
+    );
+    const { items } = await catalogRepository.findAll(
+      { search: "", status: "" },
+      { page: 1, limit: 100 },
+      true,
+    );
     return {
       name: config.SHOP_NAME,
       banners: content.banners.filter((banner) => banner.enabled),
       collections: collections.filter((section) => section.products.length > 0),
-      categories: (await catalogRepository.findCategories()).map(
-        presentCategory,
-      ),
+      categories,
+      ...shelve(items.map(presentProduct), content.bar),
     };
   });
 }

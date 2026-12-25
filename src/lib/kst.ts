@@ -58,3 +58,24 @@ export function kstRelativeTime(date: Date, now = new Date()): string {
 
   return `${Math.floor(elapsed / (DAY * 365))}년 전`
 }
+
+/** 한국의 오늘. `2026-07-20` 모양이라 글자 순서가 날짜 순서와 같다. */
+export const kstToday = (now = new Date()): string =>
+  new Date(now.getTime() + 9 * HOUR).toISOString().slice(0, 10)
+
+export const addDays = (date: string, days: number): string =>
+  new Date(Date.parse(date) + days * DAY).toISOString().slice(0, 10)
+
+/** 토요일과 일요일이면 다음 월요일. 택배가 나가는 날을 정할 때 쓴다. */
+export function nextWorkday(date: string): string {
+  const day = new Date(date).getUTCDay()
+  return addDays(date, day === 6 ? 2 : day === 0 ? 1 : 0)
+}
+
+const WEEKDAYS = '일월화수목금토'
+/** '7월 20일 월' 처럼 짧게. */
+export function shortDate(date: string, { weekday = false } = {}): string {
+  const value = new Date(date)
+  const text = `${value.getUTCMonth() + 1}월 ${value.getUTCDate()}일`
+  return weekday ? `${text} ${WEEKDAYS[value.getUTCDay()]}` : text
+}

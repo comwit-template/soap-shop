@@ -117,6 +117,8 @@ export const order: OrderView = {
       refundedQuantity: 0,
       refundableQuantity: 2,
       image: null,
+      box: "",
+      cut: null,
     },
   ],
   payment,
@@ -171,10 +173,13 @@ export const sampleStore = {
   categories: sampleData.categories,
   storefront: {
     banners: sampleData.home.banners,
-    collections: sampleData.home.collections.map(({ products, ...section }) => ({
-      ...section,
-      productIds: products.map((item) => item.id),
-    })),
+    collections: sampleData.home.collections.map(
+      ({ products, ...section }) => ({
+        ...section,
+        productIds: products.map((item) => item.id),
+      }),
+    ),
+    bar: sampleData.home.bar.map(({ id }) => id),
   },
   cart: {},
 };

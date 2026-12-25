@@ -23,7 +23,13 @@ import {
   ReferenceValue,
   DateValue,
 } from "@/services/admin/_components/commerce";
-import type { OrderView, RefundInput, ShipmentInput } from "@/lib/commerce";
+import {
+  shipsOn,
+  type OrderView,
+  type RefundInput,
+  type ShipmentInput,
+} from "@/lib/commerce";
+import { shortDate } from "@/lib/kst";
 import { RefundForm } from "./refund-form";
 import { ShipmentForm } from "./shipment-form";
 export type OrderDetailsProps = {
@@ -39,6 +45,8 @@ export type OrderDetailsProps = {
 export function OrderDetails(props: OrderDetailsProps) {
   const o = props.order;
   const [mode, setMode] = useState<"shipment" | "refund" | null>(null);
+  const boxes = [...new Set(o.items.map(({ box }) => box))].filter(Boolean);
+  const sendOn = shipsOn(o.items);
   const canShip =
     o.status === "confirmed" &&
     o.fulfillmentStatus === "unfulfilled" &&
@@ -89,6 +97,12 @@ export function OrderDetails(props: OrderDetailsProps) {
           />
           상품
         </h3>
+        {sendOn && (
+          <p className="text-body-sm">
+            굳는 비누가 있어 {shortDate(sendOn, { weekday: true })}요일에
+            한꺼번에 보내기로 한 주문입니다.
+          </p>
+        )}
         {o.items.map((item) => (
           <div
             key={item.id}
@@ -107,7 +121,13 @@ export function OrderDetails(props: OrderDetailsProps) {
               <div className="min-w-0">
                 <p className="text-body-sm font-semibold">{item.name}</p>
                 <div className="flex items-center gap-2 text-caption text-muted-foreground">
-                  <span>{item.optionLabel}</span>
+                  <span>
+                    {item.optionLabel}
+                    {item.cut && ` · ${item.cut.grams}g 이상`}
+                    {item.box && ` · 상자 ${boxes.indexOf(item.box) + 1}`}
+                    {item.cut?.sendOn &&
+                      ` · ${shortDate(item.cut.sendOn)}까지 굳힘`}
+                  </span>
                   <ReferenceValue value={item.skuCode}>SKU</ReferenceValue>
                 </div>
               </div>

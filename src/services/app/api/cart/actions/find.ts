@@ -16,6 +16,8 @@ async function _find(): Promise<Types.CartView> {
       totalLabel: input.formatMoney(result.total),
       items: result.items.map((r) => ({
         skuId: r.sku.id,
+        box: r.item.box,
+        cut: cartRepository.cutOf(r),
         productId: r.product.id,
         image: JSON.parse(r.product.images)[0] ?? null,
         name: r.product.name,
@@ -29,7 +31,10 @@ async function _find(): Promise<Types.CartView> {
           r.sku.active &&
           !r.product.deletedAt &&
           r.product.status === "active" &&
-          r.sku.onHand - r.sku.reserved >= r.item.quantity,
+          r.sku.onHand - r.sku.reserved >=
+            result.items
+              .filter(({ sku }) => sku.id === r.sku.id)
+              .reduce((sum, { item }) => sum + item.quantity, 0),
       })),
     };
   });

@@ -1,33 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import type { ProductView } from "@/lib/commerce";
+import {
+  batchOf,
+  formatMoney,
+  formatPriceFrom,
+  type ProductView,
+} from "@/lib/commerce";
+import { shortDate } from "@/lib/kst";
+import { sampleShop } from "@/lib/shop-mode";
 import { Skeleton } from "@/lib/components/ui/skeleton";
+import { faceOf, SoapFace } from "./soap-face";
 
 /**
- * 상품 카드 최소 골격(목록·홈 공용). 파생 프로젝트가 브랜드에 맞게 고친다.
- * 정식 상세 주소로 가는 평범한 `<Link>` 다 — 클릭 액션이 없다. 상세는 detail 모델의 `seed` 가 list 캐시에서 이 항목을 찾아
- * 바로 그린다(state.ai.md → Detail seed).
+ * 상품 카드(목록·홈 공용). 정식 상세 주소로 가는 평범한 `<Link>` 다 — 클릭 액션이 없다. 상세는 detail 모델의 `seed` 가
+ * list 캐시에서 이 항목을 찾아 바로 그린다(state.ai.md → Detail seed).
  */
-export function ProductCard({ product }: { product: ProductView }) {
-  const image = product.images[0];
+export function ProductCard({
+  product,
+  eager,
+}: {
+  product: ProductView;
+  eager?: boolean;
+}) {
+  const soldOut = product.skus.every((item) => !item.active || !item.available);
+  const { bar, scent, box } = product.detail;
+  const batch = batchOf(bar, { live: !sampleShop });
   return (
-    <Link href={`/products/${product.id}`} className="block">
-      <div className="aspect-[3/4] w-full overflow-hidden rounded-card bg-muted">
-        {image ? (
-          <img
-            src={image.thumb ?? image.url}
-            width={image.width}
-            height={image.height}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover"
-          />
-        ) : null}
-      </div>
-      <p className="mt-3 line-clamp-2 text-body">{product.name}</p>
-      <p className="mt-1 text-label">{product.priceLabel}</p>
+    <Link href={box ? "/cut" : `/products/${product.id}`} className="re-card">
+      <SoapFace {...faceOf(product)} eager={eager} />
+      <span className="re-card-text">
+        <b>{product.name}</b>
+        <span>
+          {soldOut
+            ? "품절"
+            : bar
+              ? `100g ${formatMoney(bar.per100)}`
+              : formatPriceFrom(product.skus.map((item) => item.price))}
+        </span>
+        <small>
+          {batch?.curing ? `${shortDate(batch.sendOn)}에 보내요` : scent}
+        </small>
+      </span>
     </Link>
   );
 }
@@ -35,10 +49,12 @@ export function ProductCard({ product }: { product: ProductView }) {
 /** ProductCard 와 같은 자리·크기의 뼈대. 목록·홈 Suspense fallback 이 쓴다. */
 export function ProductCardBones() {
   return (
-    <div aria-hidden>
-      <Skeleton className="aspect-[3/4] w-full rounded-card" />
-      <Skeleton className="mt-3 h-5 w-3/4" />
-      <Skeleton className="mt-1 h-5 w-16" />
+    <div aria-hidden className="re-card">
+      <Skeleton className="aspect-square w-full rounded-none" />
+      <span className="re-card-text">
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="mt-2 h-4 w-16" />
+      </span>
     </div>
   );
 }

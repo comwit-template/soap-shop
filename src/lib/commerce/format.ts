@@ -17,6 +17,13 @@ export function formatPriceRange(prices: number[]): string {
     : `${numberFormatter.format(min)}–${formatMoney(max)}`;
 }
 
+/** 좁은 카드와 구매 바에는 가장 싼 값만 적고, 값이 여럿이면 "부터"를 붙인다. */
+export function formatPriceFrom(prices: number[]): string {
+  if (!prices.length) return commerceText.noPrice;
+  const min = Math.min(...prices);
+  return formatMoney(min) + (Math.max(...prices) > min ? "부터" : "");
+}
+
 export function formatOptions(options: SkuOption[]): string {
   return (
     options.map((option) => option.value).join(" · ") ||

@@ -8,6 +8,7 @@ import { migrate } from "drizzle-orm/libsql/migrator";
 import { v7 as uuid } from "uuid";
 import type { Database } from "@/server/db";
 import * as schema from "@/server/db/schema";
+import { batchOf } from "@/lib/commerce";
 import { sampleData } from "@/lib/sample-shop";
 
 const context = vi.hoisted(() => ({ db: null as Database | null }));
@@ -78,7 +79,9 @@ async function visible(view: unknown) {
   let text = JSON.stringify(view).replaceAll(STORED, "/sample/");
   for (const [id, slug] of slugs) text = text.replaceAll(id, slug);
   return JSON.parse(text, (key, value) =>
-    ["width", "height", "createdLabel"].includes(key) ? undefined : value,
+    ["width", "height", "thumb", "createdLabel"].includes(key)
+      ? undefined
+      : value,
   );
 }
 const allProducts = async () =>
@@ -96,7 +99,7 @@ it("moves the whole sample shop so the live screens show the same content", asyn
     added: products.length,
     homeKept: false,
   });
-  // 배너, 진열, 카테고리, 순서, 상세페이지, 가격, 재고, 연결 주소까지 모두 같아야 한다.
+  // 덩이의 순서, 사진, 진열, 카테고리, 순서, 상세페이지, 가격, 재고, 연결 주소까지 모두 같아야 한다.
   expect(await visible(await find())).toEqual(await visible(home));
   expect(await visible((await allProducts()).map(presentProduct))).toEqual(
     await visible(products),
@@ -117,6 +120,10 @@ it("keeps the owner's edits, category photos and stock when it runs again", asyn
     { ...presentProduct(product), name: "주인이 고친 상품" },
     "owner",
   );
+  await catalogRepository.saveCategory(
+    { id, slug, name, image: Object.values(photos)[0] },
+    "owner",
+  );
   // 사진을 보내지 않으면 저장된 사진을 그대로 둔다.
   await catalogRepository.saveCategory({ id, slug, name: name + "!" }, "owner");
 
@@ -129,6 +136,29 @@ it("keeps the owner's edits, category photos and stock when it runs again", asyn
   const [category] = await catalogRepository.findCategories();
   expect(category).toMatchObject({ name: name + "!" });
   expect(category.image).toContain(STORED);
+});
+
+it("tells the owner which dates are samples and prices every cut from the saved rule", async () => {
+  await seedCatalog(await uploaded());
+  for (const product of await allProducts()) {
+    const { detail, skus } = presentProduct(product);
+    if (!detail.bar) continue;
+    expect(detail.bar.sampleDate, product.name).toBe(true);
+    // 판매하는 화면에는 주인이 고치기 전의 견본 날짜가 나오지 않는다.
+    expect(batchOf(detail.bar, { live: true })).toBeNull();
+    // 화면에서 엉뚱한 값을 보내도 100g 값과 두께로 다시 계산한다.
+    await catalogRepository.save(
+      {
+        ...presentProduct(product),
+        skus: skus.map((sku) => ({ ...sku, price: 1 })),
+      },
+      "owner",
+    );
+    const saved = presentProduct(await catalogRepository.findById(product.id));
+    expect(saved.skus.map(({ price }) => price)).toEqual(
+      skus.map(({ price }) => price),
+    );
+  }
 });
 
 it("refuses a detail page picture that was not uploaded", async () => {

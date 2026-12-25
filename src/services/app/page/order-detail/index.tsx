@@ -1,5 +1,6 @@
 "use client";
 import { useOrders } from "@/services/app/state/orders";
+import { LineGroups, ShipNote } from "@/services/app/_components/line-group";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
 export { OrderDetailSkeleton } from "./skeleton";
@@ -25,37 +26,20 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       </p>
     );
   return (
-    <main className="shop-section">
+    <main className="shop-section re-narrow">
       <h1 className="shop-page-title">주문 상세</h1>
       <p>
         {order.number} · {order.createdLabel}
       </p>
-      <p className="mt-3">
+      <p className="mt-1 mb-8">
         {order.statusLabel} · {order.paymentLabel} · {order.fulfillmentLabel}
       </p>
-      <ul className="shop-cart-list">
-        {order.items.map((item) => (
-          <li key={item.id}>
-            {item.image && (
-              <img
-                src={item.image.thumb ?? item.image.url}
-                width={item.image.width}
-                height={item.image.height}
-                alt=""
-                className="w-20"
-              />
-            )}
-            <div>
-              <h2>{item.name}</h2>
-              <p>
-                {item.optionLabel} · {item.quantity}개
-              </p>
-              <strong>{item.priceLabel}</strong>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <dl className="my-8 grid gap-3">
+      <LineGroups
+        lines={order.items}
+        after={(item) => <p>{item.quantity}개</p>}
+      />
+      <ShipNote lines={order.items} />
+      <dl className="re-facts my-8">
         <div>
           <dt>상품 금액</dt>
           <dd>{order.subtotalLabel}</dd>

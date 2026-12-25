@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { imageSchema } from "./image";
 
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .or(z.literal(""))
+  .default("");
 const cell = z.string().trim().max(40);
 
 /**
@@ -8,6 +14,37 @@ const cell = z.string().trim().max(40);
  * 모든 칸은 비워 둘 수 있고, 비운 칸은 화면에 나오지 않는다.
  */
 export const productDetailSchema = z.object({
+  /** 한글 상품명 위에 가늘게 나오는 영어 이름. */
+  label: z.string().trim().max(30).default(""),
+  /** 향을 짧게. 덩이와 목록에서 이름 곁에 나온다. */
+  scent: z.string().trim().max(40).default(""),
+  /** 자르지 않은 덩이. 비우면 덩이에 놓지 않고 낱개로 판다. SKU 가격은 여기서 계산한다. */
+  bar: z
+    .object({
+      color: hex,
+      grain: z.enum(["plain", "swirl", "layer", "fleck"]),
+      /** 100g 값(원). */
+      per100: z.number().int().min(1).max(1_000_000),
+      /** 자른 면의 가로와 세로(cm). */
+      width: z.number().min(1).max(30),
+      height: z.number().min(1).max(30),
+      /** 1cm³ 의 무게(g). */
+      density: z.number().min(0.5).max(2),
+      /** 손으로 잘라 가벼워질 수 있는 정도(%). */
+      loss: z.number().min(0).max(30),
+      madeOn: day,
+      cureDays: z.number().int().min(0).max(365),
+      /** 다음에 만드는 날. */
+      nextOn: day,
+      /** 견본으로 넣은 날짜. 주인이 날짜를 고치면 false 가 된다. */
+      sampleDate: z.boolean().default(false),
+    })
+    .nullable()
+    .default(null),
+  /** 조각 세 개를 담는 상자. */
+  box: z.boolean().default(false),
+  /** 쓰는 법과 보관. 위에서부터 차례대로 읽는다. */
+  care: z.array(z.string().trim().min(1).max(160)).max(6).default([]),
   /** 큰 사진과 짧은 글. 위에서부터 이어진다. */
   scenes: z
     .array(
@@ -24,10 +61,7 @@ export const productDetailSchema = z.object({
     .array(
       z.object({
         value: z.string().trim().min(1).max(60),
-        color: z
-          .string()
-          .regex(/^#[0-9a-f]{6}$/i)
-          .optional(),
+        color: hex.optional(),
         image: z.string().optional(),
       }),
     )

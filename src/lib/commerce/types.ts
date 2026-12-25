@@ -1,4 +1,5 @@
 import type { ImageAsset } from "@/lib/image";
+import type { CutPiece } from "./cut";
 import type { Address, SkuOption } from "./index";
 import type { ProductDetail } from "./product-detail";
 export type SkuView = {
@@ -79,6 +80,9 @@ export type OrderView = OrderSummary & {
     refundedQuantity: number;
     refundableQuantity: number;
     image: ImageAsset | null;
+    /** 같은 상자에 담은 줄끼리 같다. */
+    box: string;
+    cut: CutPiece | null;
   }[];
   payment: PaymentView | null;
   refunds: {
@@ -149,7 +153,10 @@ export type SettingsView = {
 export type CartView = {
   items: {
     skuId: string;
+    /** 같은 상자에 담은 줄끼리 같다. 따로 담았으면 빈 글. */
+    box: string;
     productId: string;
+    cut: CutPiece | null;
     image: ImageAsset | null;
     name: string;
     optionLabel: string;

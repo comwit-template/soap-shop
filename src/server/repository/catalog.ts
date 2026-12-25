@@ -22,6 +22,7 @@ import {
 } from "@/server/db/schema";
 import {
   optionKey,
+  priceByCut,
   type CategoryInput,
   type ListFilter,
   type ProductInput,
@@ -31,6 +32,7 @@ import {
   audit,
   ensure,
   ensureUploaded,
+  guard,
   offset,
   paginate,
   stamp,
@@ -124,6 +126,8 @@ export async function findById(id: string, publicOnly = false) {
 }
 export async function save(input: ProductInput, actorId: string) {
   const db = await getDb();
+  // 화면에서 보낸 값을 믿지 않고 100g 값과 두께로 다시 계산한다.
+  const priced = guard(() => priceByCut(input.detail, input.skus));
   return atomic(async (tx, add) => {
     const id = input.id ?? uuid();
     if (input.id) {
@@ -179,7 +183,7 @@ export async function save(input: ProductInput, actorId: string) {
           input.skus.map((item) => item.code),
         ),
       );
-    for (const item of input.skus) {
+    for (const item of priced) {
       const variantId = item.id ?? uuid();
       if (item.id)
         ensure(
@@ -299,8 +303,7 @@ export async function saveCategory(input: CategoryInput, actorId: string) {
           .where(eq(categories.id, id)),
       );
       ensure(rows.length, "카테고리를 찾을 수 없습니다.");
-    } else
-      add(tx.insert(categories).values({ id, ...data, ...stamp() }));
+    } else add(tx.insert(categories).values({ id, ...data, ...stamp() }));
     add(audit(tx, actorId, "category.saved", id));
     return id;
   });

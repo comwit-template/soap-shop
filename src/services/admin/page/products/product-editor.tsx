@@ -162,7 +162,12 @@ export function ProductEditor(props: ProductEditorProps) {
                       required
                     />
                   </TextField>
-                  <TextField label="판매가 (원)" required>
+                  <TextField
+                    label={
+                      d.detail.bar ? "판매가 (저절로 계산)" : "판매가 (원)"
+                    }
+                    required
+                  >
                     <Input
                       type="number"
                       value={s.price}
@@ -171,6 +176,7 @@ export function ProductEditor(props: ProductEditorProps) {
                       onChange={(e) =>
                         sku(i, { price: Number(e.target.value) })
                       }
+                      readOnly={Boolean(d.detail.bar)}
                       required
                     />
                   </TextField>

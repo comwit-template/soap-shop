@@ -1,59 +1,87 @@
 import {
+  cutPrice,
   formatMoney,
   formatOptions,
   formatPriceRange,
+  THICKNESS,
+  thicknessLabel,
+  type Bar,
   type CategoryView,
   type ProductView,
-  type SkuOption,
 } from "@/lib/commerce";
 import type { ImageAsset } from "@/lib/image";
+import { addDays, kstToday } from "@/lib/kst";
 import { shopInfo } from "@/lib/shop-info";
-import type { StorefrontView } from "@/lib/storefront";
+import { shelve, type StorefrontView } from "@/lib/storefront";
 import type { CatalogAPI } from "@/services/app/api/catalog";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
 import {
   banners,
+  barOrder,
   categories as groups,
+  cureDays,
   detailNotice,
   items,
-  pictureSizes,
+  mold,
+  pictureSize,
   sections,
+  thicknesses,
   type SampleItem,
 } from "./items";
 
 const STOCK = 20;
 const address = (file: string) => `/sample/${file}`;
 function picture(file: string): ImageAsset {
-  const [width, height] = pictureSizes[file] ?? [1000, 1000];
+  const [width, height] = pictureSize(file);
   return { url: address(file), width, height };
 }
+
+/** 상품 사진에는 목록에서 쓰는 480px 사진(`-s.webp`)이 함께 있다. */
+const productPicture = (file: string): ImageAsset => ({
+  ...picture(file),
+  thumb: address(file.replace(/\.webp$/, "-s.webp")),
+});
 
 const categories: CategoryView[] = groups.map(({ id, name, image }) => ({
   id,
   slug: id,
   name,
-  image: picture(image),
+  image: image ? picture(image) : null,
 }));
 
-/** 옵션마다 값을 모두 곱한다. 옵션이 없으면 빈 조합 하나다. */
-const combine = (options: SampleItem["options"] = []) =>
-  options.reduce<SkuOption[][]>(
-    (rows, { name, values }) =>
-      rows.flatMap((row) => values.map((value) => [...row, { name, value }])),
-    [[]],
-  );
+function barOn(
+  today: string,
+  { madeDaysAgo, nextInDays, ...look }: NonNullable<SampleItem["bar"]>,
+): Bar {
+  return {
+    ...look,
+    ...mold,
+    madeOn: addDays(today, -madeDaysAgo),
+    cureDays,
+    nextOn: nextInDays ? addDays(today, nextInDays) : "",
+    sampleDate: true,
+  };
+}
 
-const products: ProductView[] = items.map((item) => {
-  const skus = combine(item.options).map((options, index) => {
-    const key = options.map((option) => option.value).join("/");
-    const available = item.soldOut?.includes(key) ? 0 : STOCK;
+function productOn(today: string, item: SampleItem): ProductView {
+  const bar = item.bar ? barOn(today, item.bar) : null;
+  const cuts = bar
+    ? thicknesses.map((cm) => ({
+        options: [{ name: THICKNESS, value: thicknessLabel(cm) }],
+        price: cutPrice(bar, cm),
+        soldOut: item.soldOut?.includes(cm),
+      }))
+    : [{ options: [], price: item.price ?? 0, soldOut: false }];
+  const skus = cuts.map(({ options, price, soldOut }, index) => {
+    const code = `${item.id}-${index + 1}`;
+    const available = soldOut ? 0 : STOCK;
     return {
-      id: `${item.id}-${index + 1}`,
-      code: `${item.id}-${index + 1}`,
+      id: code,
+      code,
       options,
       optionLabel: formatOptions(options),
-      price: item.price,
-      priceLabel: formatMoney(item.price),
+      price,
+      priceLabel: formatMoney(price),
       onHand: available,
       reserved: 0,
       available,
@@ -65,75 +93,83 @@ const products: ProductView[] = items.map((item) => {
     slug: item.id,
     name: item.name,
     description: item.description,
-    categoryId: item.category,
+    categoryId: item.category || null,
     status: "active",
     statusLabel: "판매 중",
-    images: item.images.map(picture),
+    images: item.images.map(productPicture),
     detail: {
+      label: item.label ?? "",
+      scent: item.scent ?? "",
+      bar,
+      box: item.box ?? false,
+      care: item.care ?? [],
       scenes: (item.scenes ?? []).map((scene) => ({
         ...scene,
         image: picture(scene.image),
       })),
-      swatches: (item.swatches ?? []).map(({ image, ...swatch }) => ({
-        ...swatch,
-        ...(image ? { image: address(image) } : {}),
-      })),
+      swatches: [],
       facts: (item.facts ?? []).map(([name, value]) => ({ name, value })),
       table: item.table ?? { title: "", columns: [], rows: [] },
-      notice: detailNotice,
+      notice: bar ? detailNotice : "",
     },
     skus,
     priceLabel: formatPriceRange(skus.map((sku) => sku.price)),
     createdLabel: "",
   };
-});
-const productById = new Map(products.map((product) => [product.id, product]));
+}
 
-const home: StorefrontView = {
-  name: shopInfo.name,
-  categories,
-  banners: banners.map(({ image, title, text, color, category, product }) => ({
-    image: picture(image),
-    alt: title,
-    title,
-    text,
-    color,
-    href: category
-      ? `/products?category=${category}`
-      : product
-        ? `/products/${product}`
-        : "/products",
-    enabled: true,
-  })),
-  collections: sections.map(({ title, image, items }) => ({
-    title,
-    ...(image ? { image: picture(image) } : {}),
-    products: items.flatMap((id) => productById.get(id) ?? []),
-  })),
-};
+/** 견본의 만든 날은 여는 날에 맞춰 움직여서 늘 굳는 중인 비누가 있다. 오래 떠 있는 서버에서도 날짜가 묵지 않게 물을 때마다 만든다. */
+function shopOn(today: string) {
+  const products = items.map((item) => productOn(today, item));
+  const home: StorefrontView = {
+    name: shopInfo.name,
+    categories,
+    banners: banners.map(({ image, alt, title, text, href }) => ({
+      image: picture(image),
+      alt,
+      title,
+      text,
+      href: href ?? "/making",
+      enabled: true,
+    })),
+    collections: sections.map(({ title, image, items }) => ({
+      title,
+      ...(image ? { image: picture(image) } : {}),
+      products: items.flatMap(
+        (id) => products.find((product) => product.id === id) ?? [],
+      ),
+    })),
+    ...shelve(products, barOrder),
+  };
+  return { products, categories, home };
+}
 
 /** 화면, 테스트, 스토리, `pnpm seed:catalog` 가 함께 쓰는 견본 내용. */
-export const sampleData = { products, categories, home };
+export const sampleData = shopOn(kstToday());
+export const sampleProducts = () => shopOn(kstToday()).products;
 
 export const sampleStorefront: StorefrontAPI = {
-  find: async () => structuredClone(home),
+  find: async () => shopOn(kstToday()).home,
 };
 
 const compact = (text: string) =>
   text.normalize("NFC").replaceAll(/\s/g, "").toLowerCase();
 
 export const sampleCatalog: CatalogAPI = {
-  find: async (id) => structuredClone(productById.get(id) ?? null),
+  find: async (id) =>
+    sampleProducts().find((product) => product.id === id) ?? null,
   categories: async () => structuredClone(categories),
   async findAll(filter, { page, limit }) {
     const search = compact(filter.search);
-    const found = products.filter(
+    const found = sampleProducts().filter(
       (product) =>
         (!filter.categoryId || product.categoryId === filter.categoryId) &&
-        compact(product.name).includes(search),
+        compact(
+          product.name + product.detail.label + product.detail.scent,
+        ).includes(search),
     );
     return {
-      items: structuredClone(found.slice((page - 1) * limit, page * limit)),
+      items: found.slice((page - 1) * limit, page * limit),
       page,
       limit,
       total: found.length,

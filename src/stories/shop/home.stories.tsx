@@ -1,11 +1,7 @@
 /* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Suspense } from "react";
-import Home, {
-  NewArrivals,
-  NewArrivalsSkeleton,
-} from "@/services/app/page/home";
+import Home from "@/services/app/page/home";
 import TopLevelLayout from "@/app/(app)/(top-level)/layout";
 import { product, sampleStore } from "../fixtures";
 const meta = {
@@ -13,13 +9,7 @@ const meta = {
   parameters: { nextjs: { navigation: { pathname: "/" } } },
   render: () => (
     <TopLevelLayout>
-      <Home
-        newArrivals={
-          <Suspense fallback={<NewArrivalsSkeleton />}>
-            <NewArrivals />
-          </Suspense>
-        }
-      />
+      <Home />
     </TopLevelLayout>
   ),
 } satisfies Meta;
@@ -28,10 +18,47 @@ type Story = StoryObj<typeof meta>;
 export const Sample: Story = {
   name: "견본 상점",
   parameters: { apiMock: { data: sampleStore } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [, first, second] = sampleStore.storefront.bar.map((id) =>
+      sampleStore.products.find((item) => item.id === id)!,
+    );
+    // 두께를 바꾸면 철사, 무게, 값이 함께 바뀐다.
+    const wire = await canvas.findByRole("slider", {
+      name: `${first.name} 두께`,
+    });
+    for (const sku of first.skus) {
+      await userEvent.click(
+        canvas.getByRole("button", { name: sku.optionLabel }),
+      );
+      await expect(wire).toHaveAttribute(
+        "aria-valuenow",
+        String(parseFloat(sku.optionLabel)),
+      );
+      await expect(
+        within(canvasElement.querySelector(".re-buy")!).getByText(
+          sku.priceLabel,
+        ),
+      ).toBeVisible();
+    }
+    // 화살표 키로도 옮긴다.
+    wire.focus();
+    await userEvent.keyboard("{Home}");
+    await expect(wire).toHaveAttribute(
+      "aria-valuenow",
+      String(parseFloat(first.skus[0].optionLabel)),
+    );
+    // 다른 구간을 누르면 철사가 그 비누로 옮겨 간다.
+    await userEvent.click(
+      canvas.getByRole("button", { name: new RegExp(`^${second.name}`) }),
+    );
+    await expect(
+      await canvas.findByRole("slider", { name: `${second.name} 두께` }),
+    ).toBeVisible();
+  },
 };
-export const ProductsOnly: Story = { name: "배너 없음 · 실제 상품" };
 export const ManagedCollection: Story = {
-  name: "관리자 진열",
+  name: "덩이 없음 · 관리자 진열",
   parameters: {
     apiMock: {
       data: {
@@ -44,6 +71,11 @@ export const ManagedCollection: Story = {
       },
     },
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("heading", { name: "관리자가 등록한 진열" });
+    await expect(canvas.queryByRole("slider")).toBeNull();
+  },
 };
 export const Empty: Story = {
   name: "등록 콘텐츠 없음",
@@ -52,51 +84,4 @@ export const Empty: Story = {
 export const Loading: Story = {
   name: "불러오는 중",
   parameters: { apiMock: { mode: "loading" } },
-};
-
-function exampleBanner(alt: string, color: string, href: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400"><rect width="1200" height="400" fill="${color}"/><text x="600" y="225" fill="white" text-anchor="middle" font-size="72">${alt}</text></svg>`;
-  return {
-    alt,
-    href,
-    enabled: true,
-    image: {
-      url: "data:image/svg+xml," + encodeURIComponent(svg),
-      width: 1200,
-      height: 400,
-    },
-  };
-}
-export const ManagedBanners: Story = {
-  name: "관리자 배너 순서와 노출",
-  parameters: {
-    apiMock: {
-      data: {
-        storefront: {
-          banners: [
-            exampleBanner("첫 배너", "#354a63", "/products"),
-            {
-              ...exampleBanner("비공개 배너", "#323232", "/products"),
-              enabled: false,
-            },
-            exampleBanner("두 번째 배너", "#455749", "/products/" + product.id),
-          ],
-          collections: [],
-        },
-      },
-    },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = within(
-      await canvas.findByRole("region", { name: "스토어 배너" }),
-    );
-    await expect(region.getAllByRole("img")).toHaveLength(2);
-    await expect(region.queryByAltText("비공개 배너")).toBeNull();
-    await userEvent.click(region.getByRole("button", { name: "다음 배너" }));
-    await expect(await region.findByText("2 / 2")).toBeVisible();
-    await expect(
-      region.getByRole("link", { name: "두 번째 배너" }),
-    ).toHaveAttribute("href", "/products/" + product.id);
-  },
 };

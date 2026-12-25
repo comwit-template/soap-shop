@@ -3,10 +3,12 @@ import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
+import { Checkbox } from "@/lib/components/ui/checkbox";
 import { Textarea } from "@/lib/components/ui/textarea";
 import { TextField } from "@/lib/components/ui/text-field";
 import type { ProductDetail, ProductInput } from "@/lib/commerce";
 import { ImageField } from "@/services/admin/_components";
+import { BarEditor } from "./bar-editor";
 
 type Table = ProductDetail["table"];
 const tableToText = ({ columns, rows }: Table) =>
@@ -33,7 +35,7 @@ function swap<T>(items: T[], index: number, other: number) {
   return next;
 }
 
-/** 상세페이지 본문: 큰 사진과 글, 옵션별 사진, 상품 정보, 표, 안내. 비운 칸은 화면에 나오지 않는다. */
+/** 상세페이지 본문: 영어 이름과 향, 덩이, 재료 사진과 글, 쓰는 법, 상품 정보, 표, 안내. 비운 칸은 화면에 나오지 않는다. */
 export function DetailEditor({
   draft,
   onChange,
@@ -42,6 +44,7 @@ export function DetailEditor({
   onChange(draft: ProductInput): void;
 }) {
   const { scenes, swatches, facts, table, notice } = draft.detail;
+  const { label, scent, bar, box, care } = draft.detail;
   const [tableText, setTableText] = useState(() => tableToText(table));
   const update = (patch: Partial<ProductDetail>) =>
     onChange({ ...draft, detail: { ...draft.detail, ...patch } });
@@ -53,7 +56,42 @@ export function DetailEditor({
 
   return (
     <div className="space-y-8">
-      <Group title="큰 사진과 글">
+      <TextField
+        label="영어 이름"
+        helperText="상세의 덩이 옆면에 눌러 찍은 글자로 나옵니다."
+      >
+        <Input
+          value={label}
+          maxLength={30}
+          placeholder="Madder"
+          onChange={(event) => update({ label: event.target.value })}
+        />
+      </TextField>
+
+      <TextField label="향" helperText="이름 아래와 목록에 작게 나옵니다.">
+        <Input
+          value={scent}
+          maxLength={40}
+          placeholder="제라늄, 로즈우드"
+          onChange={(event) => update({ scent: event.target.value })}
+        />
+      </TextField>
+
+      <Group title="덩이에서 자르기">
+        <BarEditor draft={draft} onChange={onChange} />
+      </Group>
+      {!bar && (
+        <label className="flex items-center gap-2 text-body-sm">
+          <Checkbox
+            checked={box}
+            onCheckedChange={(checked) => update({ box: checked === true })}
+          />
+          조각 세 개를 담는 상자로 팝니다. 상자 화면에서 이 상품의 값을
+          더합니다.
+        </label>
+      )}
+
+      <Group title="재료 사진과 글">
         {scenes.map((scene, index) => (
           <div key={scene.image.url + index} className="flex gap-4">
             <img
@@ -130,6 +168,42 @@ export function DetailEditor({
         />
       </Group>
 
+      <Group title="쓰는 법">
+        {care.map((text, index) => (
+          <div key={index} className="grid grid-cols-[1fr_auto] gap-3">
+            <Input
+              aria-label={`방법 ${index + 1}`}
+              placeholder="한 줄에 한 문장"
+              maxLength={160}
+              value={text}
+              onChange={(event) =>
+                update({
+                  care: care.map((item, i) =>
+                    i === index ? event.target.value : item,
+                  ),
+                })
+              }
+              required
+            />
+            <IconButton
+              label={`방법 ${index + 1} 제거`}
+              onClick={() => update({ care: without(care, index) })}
+            >
+              <Trash2 />
+            </IconButton>
+          </div>
+        ))}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={care.length >= 6}
+          onClick={() => update({ care: [...care, ""] })}
+        >
+          방법 추가
+        </Button>
+      </Group>
+
       <Group title="옵션별 색과 사진">
         {swatches.map((swatch, index) => (
           <div key={swatch.value} className="flex flex-wrap items-center gap-2">
@@ -160,8 +234,7 @@ export function DetailEditor({
                 onClick={() =>
                   update({
                     swatches: replace(swatches, index, {
-                      image:
-                        swatch.image === image.url ? undefined : image.url,
+                      image: swatch.image === image.url ? undefined : image.url,
                     }),
                   })
                 }
@@ -202,11 +275,16 @@ export function DetailEditor({
       </Group>
 
       <Group title="상품 정보">
+        <p className="text-body-sm text-muted-foreground">
+          비누는 화장품입니다. 전성분, 사용 기한, 화장품책임판매업자, 제조국,
+          주의할 점을 제품 표시에 적힌 그대로 적습니다. 무게는 두께마다 저절로
+          나옵니다. 처음 들어 있는 글은 견본이니 꼭 바꿔 주세요.
+        </p>
         {facts.map((fact, index) => (
           <div key={index} className="grid grid-cols-[1fr_2fr_auto] gap-3">
             <Input
               aria-label={`정보 ${index + 1} 이름`}
-              placeholder="소재"
+              placeholder="전성분"
               maxLength={30}
               value={fact.name}
               onChange={(event) =>
@@ -218,7 +296,7 @@ export function DetailEditor({
             />
             <Input
               aria-label={`정보 ${index + 1} 내용`}
-              placeholder="면 100%"
+              placeholder="제품 표시에 적힌 그대로"
               maxLength={200}
               value={fact.value}
               onChange={(event) =>
@@ -268,7 +346,9 @@ export function DetailEditor({
             value={tableText}
             onChange={(event) => {
               setTableText(event.target.value);
-              update({ table: { ...table, ...textToTable(event.target.value) } });
+              update({
+                table: { ...table, ...textToTable(event.target.value) },
+              });
             }}
           />
         </TextField>

@@ -15,6 +15,7 @@ import {
   type ProductInput,
   type RefundInput,
 } from "@/lib/commerce";
+import { addDays, kstToday, nextWorkday } from "@/lib/kst";
 import type { TossPayment } from "@/server/payments";
 
 const context = vi.hoisted(() => ({
@@ -390,12 +391,12 @@ describe("payment reconciliation and refunds", () => {
     await payments.queueWebhook("event-cart", data.paymentKey);
     await payments.receiveWebhook("event-cart", data.paymentKey);
     const left = (await cart.find(customer.id)).items;
-    expect(
-      left.map((row) => [row.sku.code, row.item.quantity]).sort(),
-    ).toEqual([
-      ["CAP", 1],
-      ["TEE-M", 1],
-    ]);
+    expect(left.map((row) => [row.sku.code, row.item.quantity]).sort()).toEqual(
+      [
+        ["CAP", 1],
+        ["TEE-M", 1],
+      ],
+    );
   });
   it("empties the cart line when everything in it was paid", async () => {
     await cart.setQuantity(customer.id, skuId, 2);
@@ -784,4 +785,138 @@ it("mixed order mode is rejected before recording or sending a refund", async ()
   expect(cancel).not.toHaveBeenCalled();
   expect(await context.db!.select().from(schema.refunds)).toHaveLength(0);
   expect((await orderPayment(order.id)).pendingRefundId).toBeNull();
+});
+
+describe("cut soap and boxes", () => {
+  const cut = (name: string, slug: string, madeOn: string): ProductInput => ({
+    ...draft,
+    name,
+    slug,
+    detail: {
+      ...emptyProductDetail(),
+      bar: {
+        color: "#b8736c",
+        grain: "swirl",
+        per100: 7800,
+        width: 7.5,
+        height: 5.5,
+        density: 1.05,
+        loss: 4,
+        madeOn,
+        cureDays: 42,
+        nextOn: "",
+        sampleDate: false,
+      },
+    },
+    skus: ["2cm", "3cm"].map((value) => ({
+      code: `${slug}-${value}`,
+      options: [{ name: "두께", value }],
+      price: 1,
+      active: true,
+    })),
+  });
+  async function sell(input: ProductInput, quantity = 5) {
+    const id = await catalog.save(input, "admin");
+    const { skus } = await catalog.findById(id);
+    for (const sku of skus)
+      await catalog.adjustStock(
+        { skuId: sku.id, quantity, reason: "test stock", requestKey: uuid() },
+        "admin",
+      );
+    return skus;
+  }
+  async function shelf() {
+    const today = kstToday();
+    const [a] = await sell(cut("Old", "old", addDays(today, -60)));
+    const [b] = await sell(cut("Curing", "curing", addDays(today, -10)));
+    const [c] = await sell(cut("Older", "older", addDays(today, -90)));
+    const [box] = await sell({
+      ...draft,
+      name: "Box",
+      slug: "box",
+      detail: { ...emptyProductDetail(), box: true },
+      skus: [{ code: "BOX", options: [], price: 2500, active: true }],
+    });
+    return { a, b, c, box };
+  }
+  const lines = async () =>
+    (await cart.find(customer.id)).items.map(({ item }) => ({
+      skuId: item.skuId,
+      quantity: item.quantity,
+      box: item.box,
+    }));
+
+  it("keeps the box through checkout, holds one stock per soap and remembers the promise", async () => {
+    const { a, b, c, box } = await shelf();
+    expect(a.price).toBe(6400); // 83g × 100g 7,800원, 100원 아래 버림
+    await cart.setQuantity(customer.id, a.id, 2);
+    await cart.addBox(customer.id, [a.id, b.id, c.id, box.id]);
+    const { subtotal } = await cart.find(customer.id);
+    expect(subtotal).toBe(6400 * 2 + 6400 * 3 + 2500);
+
+    const order = await orders.create(
+      { items: await lines(), address, requestKey: uuid() },
+      customer,
+    );
+    const { items } = await orders.findById(order.id);
+    expect(new Set(items.map((item) => item.box)).size).toBe(2);
+    const curing = items.find((item) => item.skuId === b.id)!;
+    expect(JSON.parse(curing.cut!)).toMatchObject({
+      cm: 2,
+      grams: 83,
+      sendOn: nextWorkday(addDays(kstToday(), 32)),
+    });
+    expect(items.find((item) => item.skuId === box.id)!.cut).toBeNull();
+    const [held] = await context
+      .db!.select()
+      .from(schema.skus)
+      .where(eq(schema.skus.id, a.id));
+    expect(held.reserved).toBe(3);
+  });
+
+  it("refuses broken boxes in the cart and at checkout", async () => {
+    const { a, b, c, box } = await shelf();
+    for (const ids of [
+      [a.id, b.id, box.id],
+      [a.id, b.id, c.id, skuId],
+    ])
+      await expect(cart.addBox(customer.id, ids)).rejects.toThrow();
+    await expect(cart.setQuantity(customer.id, box.id, 1)).rejects.toThrow(
+      "조각 세 개",
+    );
+    expect(await lines()).toEqual([]);
+    const buy = (items: CheckoutInput["items"]) =>
+      orders.create({ items, address, requestKey: uuid() }, customer);
+    const one = (id: string, key = "k") => ({
+      skuId: id,
+      quantity: 1,
+      box: key,
+    });
+    await expect(buy([one(a.id), one(b.id), one(box.id)])).rejects.toThrow(
+      "서로 다른 비누 세 조각",
+    );
+    await expect(buy([one(box.id, "")])).rejects.toThrow("조각 세 개");
+  });
+
+  it("removes one box, and only what was paid leaves the cart", async () => {
+    const { a, b, c, box } = await shelf();
+    const ids = [a.id, b.id, c.id, box.id];
+    await cart.addBox(customer.id, ids);
+    await cart.addBox(customer.id, ids);
+    const [first] = await lines();
+    await cart.removeBox(customer.id, first.box);
+    const left = await lines();
+    expect(left).toHaveLength(4);
+    expect(left.every((line) => line.box !== first.box)).toBe(true);
+
+    const order = await orders.create(
+      { items: left, address, requestKey: uuid() },
+      customer,
+    );
+    await cart.setQuantity(customer.id, a.id, 1);
+    await atomic((tx, add) =>
+      cart.removeOrdered(tx, add, { id: order.id, customerId: customer.id }),
+    );
+    expect(await lines()).toEqual([{ skuId: a.id, quantity: 1, box: "" }]);
+  });
 });

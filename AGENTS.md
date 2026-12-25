@@ -32,7 +32,7 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   `src/services/app/state/source.ts` picks `src/lib/sample-shop`, and the cart and
   orders stay in the visitor's browser. There is no login or payment.
 - Until then, change products, detail pages, banners and home sections in
-  `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
+  `src/lib/sample-shop/items.ts`, pictures in `public/sample/` and `public/soap/`, and the shop name,
   opening hours and business details in `src/lib/shop-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
@@ -43,14 +43,15 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 가게에 맞게 바꿔 줘.
+  > 이 사이트를 우리 비누 공방에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
-  > 대표 상품과 가격:
-  > 배송비와 무료 배송 기준:
+  > 공방 이름:
+  > 만드는 비누와 100g 값:
+  > 비누마다 색, 향, 재료:
+  > 고를 수 있는 두께와 무게:
+  > 굳히는 기간과 만드는 날:
+  > 화장품책임판매업 등록 여부:
+  > 배송비와 사업자 정보:
   > 원하는 색이나 분위기:
   >
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
@@ -62,13 +63,6 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - "DB 연동해줘", "스토리지 연동해줘", or a request to edit products in the admin, start
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second sample path or connect sample orders to payment.
-
-## First shop request
-
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, shapes the sample shop and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
 
 ## Development Flow
 
@@ -278,8 +272,35 @@ first-time app setup again. Preserve checkout's layout and payment widget lifecy
 when extending navigation. No migration in `migrations/` is applied by the template;
 `open-shop` applies them once the user has agreed.
 
-A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
-swatches, facts, table, notice. A home section with an `image` shows it large beside its
+The look is one idea: a long loaf of soap nobody has cut yet, lying on a charcoal stone worktop and
+running out of both sides of the screen. One segment is one soap. The brand name is pressed into the
+side of the loaf, so a cut goes through the letters too. Only stone and plaster are theme colors;
+every other color comes from the soaps.
+
+「두께로 자르기」 is the one signature feature. `src/lib/commerce/cut.ts` holds every rule (weight,
+price, curing dates, box of three) and `tests/cut.test.ts` pins the numbers; never compute them
+elsewhere. `SoapBar`, `CutPanel`, `useCut` in `src/services/app/_components/` are shared by the home,
+the detail page (`solo`) and `/cut`. The wire moves by dragging, by the thickness buttons and by the
+arrow keys: keep all three. On a phone the home bar stands upright (`upright`), turned by CSS alone.
+
+- **A SKU is a thickness.** A product with `detail.bar` has one SKU per option `두께` / `2.5cm`. The
+  SKU price is never typed: `priceByCut` derives it from `bar.per100` and the lightest possible slice,
+  in the sample, in the admin and again on the server when saving.
+- **One neutral photo colors every soap.** `public/soap/` holds a loaf, four grains and four cut faces
+  without color; CSS multiplies `bar.color` over them. A new soap needs only a color and a grain. Never
+  put a colored photo there.
+- **Curing.** `batchOf` turns `madeOn` + `cureDays` into the ready day and the shipping day (weekend →
+  Monday). A curing soap is sold as a reservation and an order ships once, on the last ready day.
+  `bar.sampleDate` marks invented dates: the admin shows it and a live shop hides those dates.
+- **Box of three.** Three different soaps plus the product with `detail.box` share one `box` key in
+  `cart_items` and `order_items`; `boxProblem` checks it in the cart and at checkout. The box is never
+  sold empty. `order_items.cut` keeps the thickness, weight and shipping day promised at order time.
+- **Soap is a cosmetic in Korea.** Never write that it treats, heals or kills germs, and never write
+  아토피, 여드름, 항균, 살균 or 피부 재생. 전성분, 사용 기한 and 화장품책임판매업자 stay on every soap.
+- Show the return policy (`shopInfo.exchange`) before ordering: detail page, cart, order sheet.
+
+A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): label, scent, bar, box,
+scenes (재료), care (쓰는 법), swatches, facts, table, notice. A home section with an `image` shows it large beside its
 products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
 

@@ -26,6 +26,16 @@ export function ensure(
 ): asserts condition {
   if (!condition) throw new CommerceError(message, code);
 }
+/** 공용 규칙이 던진 오류를 손님에게 보일 오류로 바꾼다. */
+export function guard<T>(rule: () => T): T {
+  try {
+    return rule();
+  } catch (error) {
+    throw new CommerceError(
+      error instanceof Error ? error.message : "입력한 내용을 확인해주세요.",
+    );
+  }
+}
 /** 관리자에서 올리고 검증을 마친 이미지인지 본다. 바깥 주소나 바꿔 쓴 크기는 저장하지 않는다. */
 export async function ensureUploaded(db: Executor, images: ImageAsset[]) {
   const base = config.COMWIT_STORAGE_PUBLIC_BASE_URL?.replace(/\/$/, "");

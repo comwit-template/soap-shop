@@ -160,12 +160,13 @@ Table cart_items {
   cart_id text [not null]
   sku_id text [not null]
   quantity integer [not null]
+  box text [not null]
   created_at integer [not null]
   updated_at integer [not null]
   deleted_at integer
   // CHECK: cart_items_quantity_check
   indexes {
-    (cart_id, sku_id) [name: 'cart_items_sku_uq', unique]
+    (cart_id, sku_id, box) [name: 'cart_items_line_uq', unique]
     (sku_id) [name: 'cart_items_sku_idx']
   }
 }
@@ -266,6 +267,8 @@ Table order_items {
   sku_code text [not null]
   options text [not null]
   image text
+  box text [not null]
+  cut text
   unit_price integer [not null]
   quantity integer [not null]
   refunded_quantity integer [not null]

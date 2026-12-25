@@ -7,6 +7,7 @@ import {
   formatOrderNumber,
   productDetailSchema,
   type CategoryView,
+  type CutPiece,
   type ProductView,
   type SkuView,
   type OrderSummary,
@@ -177,6 +178,8 @@ export function presentOrderDetail(
       refundedQuantity: i.refundedQuantity,
       refundableQuantity: i.quantity - i.refundedQuantity,
       image: i.image ? (JSON.parse(i.image) as ImageAsset) : null,
+      box: i.box,
+      cut: i.cut ? (JSON.parse(i.cut) as CutPiece) : null,
     })),
     payment: order.payment ? presentPayment(order.payment) : null,
     refunds: order.refunds.map((r) => ({

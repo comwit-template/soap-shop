@@ -16,6 +16,8 @@ import {
   ImageField,
 } from "@/services/admin/_components";
 
+import { ProductPicks } from "./product-picks";
+
 export function StorefrontEditor() {
   const state = useStorefront((s) => ({
     data: s.data.load(),
@@ -90,22 +92,41 @@ function Editor({ initial }: { initial: StorefrontInput }) {
   }
   return (
     <AdminPage width="4xl">
-      <AdminSection title="홈 배너 · 진열">
+      <AdminSection title="홈 진열">
         <p className="text-body text-soft-foreground">
-          위에서부터 노출합니다. 켜진 배너가 홈 첫 지면에 표시되고, 배너가
-          없으면 상품이 바로 이어집니다.
+          첫 화면의 덩이, 만드는 과정 사진, 상품 진열 순서로 나옵니다. 상품
+          진열은 지금 자를 수 있는 비누와 굳는 비누 다음에 놓입니다.
         </p>
         <fieldset disabled={settings.busy || media.busy} className="space-y-6">
+          <section className="space-y-3 rounded-card border border-border p-4">
+            <h3 className="text-title-md">첫 화면의 덩이</h3>
+            <p className="text-body-sm text-muted-foreground">
+              고른 순서대로 이어집니다. 옆자리의 색이 또렷이 다르면 구간이 잘
+              보입니다. 비우면 덩이로 파는 비누를 모두 놓습니다.
+            </p>
+            <ProductPicks
+              label="비누"
+              max={24}
+              barOnly
+              value={draft.bar}
+              onChange={(bar) => setDraft({ ...draft, bar })}
+            />
+          </section>
           <ImageField
-            label="배너 이미지 추가"
-            helperText="최대 12장. 업로드 후 설명·연결 주소를 입력하고 노출을 켜주세요."
+            label="만드는 과정 사진 추가"
+            helperText="세로 4:5로 최대 12장. 네 장이 한 줄에 들어갑니다. 업로드 후 설명과 연결 주소를 입력하고 노출을 켜주세요."
             disabled={draft.banners.length >= 12}
             onImage={(image) =>
               setDraft((old) => ({
                 ...old,
                 banners: [
                   ...old.banners,
-                  { image, alt: "", href: "/products", enabled: false },
+                  {
+                    image,
+                    alt: "",
+                    href: "/products",
+                    enabled: false,
+                  },
                 ],
               }))
             }
@@ -122,7 +143,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 alt={banner.alt}
                 className="max-h-48 w-full object-contain"
               />
-              <TextField label={`배너 ${index + 1} 설명`} required>
+              <TextField label={`사진 ${index + 1} 설명`} required>
                 <Input
                   value={banner.alt}
                   onChange={(event) =>
@@ -130,10 +151,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   }
                 />
               </TextField>
-              <TextField
-                label="제목"
-                helperText="비우면 사진만 나옵니다. 글자가 들어간 사진이면 비워두세요."
-              >
+              <TextField label="제목">
                 <Input
                   value={banner.title ?? ""}
                   maxLength={60}
@@ -142,23 +160,12 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   }
                 />
               </TextField>
-              <TextField label="짧은 설명">
+              <TextField label="짧은 글">
                 <Input
                   value={banner.text ?? ""}
                   maxLength={120}
                   onChange={(event) =>
                     updateBanner(index, { text: event.target.value })
-                  }
-                />
-              </TextField>
-              <TextField label="바탕색">
-                <Input
-                  bare
-                  type="color"
-                  className="size-9 cursor-pointer rounded-control"
-                  value={banner.color ?? "#f3f3f3"}
-                  onChange={(event) =>
-                    updateBanner(index, { color: event.target.value })
                   }
                 />
               </TextField>
@@ -248,7 +255,9 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => updateCollection(index, { image: undefined })}
+                    onClick={() =>
+                      updateCollection(index, { image: undefined })
+                    }
                   >
                     사진 제거
                   </Button>
@@ -256,7 +265,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
               ) : null}
               <ImageField
                 label={collection.image ? "사진 바꾸기" : "큰 사진"}
-                helperText="상품 옆에 크게 놓입니다. 비우면 상품만 나옵니다."
+                helperText="상품 옆에 크게 놓입니다. 상품 네 개와 어울립니다. 비우면 상품만 나옵니다."
                 onImage={(image) => updateCollection(index, { image })}
               />
               <div className="flex flex-wrap gap-2">
@@ -300,9 +309,7 @@ function Editor({ initial }: { initial: StorefrontInput }) {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() =>
-                    updateCollection(index, { productIds: [] })
-                  }
+                  onClick={() => updateCollection(index, { productIds: [] })}
                 >
                   선택 초기화
                 </Button>

@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- 공유 이미지 원본. 1200×630 으로 열어 찍은 것이 public/og.png 다. 이름과 사진, 비누 색을 바꾸면 여기도 고친다. -->
+<html lang="ko">
+  <meta charset="utf-8" />
+  <style>
+    @font-face {
+      font-family: Archivo;
+      src: url(../../src/app/fonts/ArchivoVariable.woff2);
+      font-weight: 100 900;
+      font-stretch: 62% 125%;
+    }
+    body {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      margin: 0;
+      overflow: hidden;
+      background: #262523 url(../../public/soap/stone-wide.webp) 50% / cover;
+    }
+    i {
+      --photo: url(../../public/soap/bar-wide.webp);
+      position: absolute;
+      top: 128px;
+      left: calc(var(--at) * 270px);
+      width: 270px;
+      height: 360px;
+      background-color: var(--soap);
+      background-image: var(--grain), var(--photo);
+      background-size:
+        cover,
+        400% 100%;
+      background-position:
+        50% 50%,
+        calc(var(--pos, var(--at)) * 33.333%) 0;
+      background-blend-mode: multiply;
+      mask: var(--photo) calc(var(--pos, var(--at)) * 33.333%) 0 / 400% 100%;
+      overflow: hidden;
+      font-style: normal;
+    }
+    i::after {
+      content: "RAW EDGE";
+      position: absolute;
+      top: 50%;
+      left: calc(var(--at) * -270px + 34px);
+      font: 800 176px/1 Archivo;
+      font-stretch: 125%;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      color: color-mix(in oklab, var(--soap) 84%, #000);
+      text-shadow:
+        0 1px 0 rgb(255 255 255 / 30%),
+        0 -1px 1px rgb(0 0 0 / 38%);
+      transform: translateY(-38%);
+    }
+    /* 두 번째 비누에서 2.5cm 를 자른다. */
+    .slice {
+      clip-path: inset(0 50% 0 0);
+      transform: translateY(12px) rotate(0.5deg);
+    }
+    .rest {
+      clip-path: inset(0 0 0 50%);
+    }
+    .rest,
+    .after {
+      transform: translateX(14px);
+    }
+    .before {
+      transform: translateX(-12px);
+    }
+    b {
+      position: absolute;
+      top: 46px;
+      bottom: 116px;
+      left: 411px;
+      width: 2px;
+      background: #f4f1ea;
+    }
+    b::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -23px;
+      width: 48px;
+      height: 14px;
+      background: #ece9e1;
+    }
+    .plain {
+      --grain: url(../../public/soap/grain-plain.webp);
+    }
+    .swirl {
+      --grain: url(../../public/soap/grain-swirl.webp);
+    }
+    .layer {
+      --grain: url(../../public/soap/grain-layer.webp);
+    }
+    .fleck {
+      --grain: url(../../public/soap/grain-fleck.webp);
+    }
+  </style>
+  <i class="plain before" style="--at: 0; --soap: #e2ddd2"></i>
+  <i class="swirl slice" style="--at: 1; --soap: #b8736c"></i>
+  <i class="swirl rest" style="--at: 1; --soap: #b8736c"></i>
+  <i class="layer after" style="--at: 2; --soap: #4e6580"></i>
+  <i class="fleck after" style="--at: 3; --soap: #cdb994"></i>
+  <i class="fleck after" style="--at: 4; --pos: 0; --soap: #838a66"></i>
+  <b></b>
+</html>

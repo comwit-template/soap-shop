@@ -1,6 +1,7 @@
 "use client";
 import { Pencil, Archive, Tags, Plus } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Badge } from "@/lib/components/ui/badge";
 import { Button } from "@/lib/components/ui/button";
 import { AdminPage, AdminPageHeader } from "@/services/admin/_components";
 import {
@@ -51,6 +52,9 @@ export function ProductsSection(props: ProductsSectionProps) {
           >
             {row.original.name}
           </p>
+          {row.original.detail.bar?.sampleDate && (
+            <Badge variant="outline">견본 날짜</Badge>
+          )}
         </div>
       ),
     },
