@@ -38,21 +38,18 @@ function Dates() {
         bar.nextOn > today && (sampleShop || !bar.sampleDate),
     )
     .toSorted((a, b) => a.detail.bar.nextOn.localeCompare(b.detail.bar.nextOn));
-  if (!dated.length && !next.length) return <p>아직 적어 둔 날짜가 없어요.</p>;
+  if (!dated.length && !next.length) return <p>아직 제작 일정이 없습니다.</p>;
   return (
     <>
-      <p className="re-lead">
-        한 덩이를 부어 6주 동안 굳힙니다. 아직 굳는 비누도 먼저 담을 수 있고, 다
-        굳는 날에 잘라 보내요.
-      </p>
+      <p className="re-lead">{text.reservation}</p>
       {dated.length > 0 && (
-        <section aria-label="굳히는 날짜">
+        <section aria-label="비누별 숙성 일정">
           <CureChart legend soaps={dated} />
         </section>
       )}
       {next.length > 0 && (
         <section className="re-next">
-          <h2>다음에 만드는 날</h2>
+          <h2>다음 제조 예정일</h2>
           <ul>
             {next.map((soap) => (
               <li key={soap.id}>

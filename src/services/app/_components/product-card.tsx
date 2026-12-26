@@ -35,12 +35,15 @@ export function ProductCard({
           {soldOut
             ? "품절"
             : bar
-              ? `100g ${formatMoney(bar.per100)}`
-              : formatPriceFrom(product.skus.map((item) => item.price))}
+              ? `100g당 ${formatMoney(bar.per100)}`
+              : box
+                ? `상자 ${product.priceLabel} · 비누 별도`
+                : formatPriceFrom(product.skus.map((item) => item.price))}
         </span>
-        <small>
-          {batch?.curing ? `${shortDate(batch.sendOn)}에 보내요` : scent}
-        </small>
+        {scent && <small>{scent}</small>}
+        {!soldOut && batch?.curing && (
+          <small>예약 · {shortDate(batch.sendOn)} 발송 예정</small>
+        )}
       </span>
     </Link>
   );

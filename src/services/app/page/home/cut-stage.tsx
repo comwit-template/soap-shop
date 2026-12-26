@@ -28,8 +28,8 @@ export function CutStage({ soaps }: { soaps: SoapProduct[] }) {
     <section className="re-stage re-stone" aria-label={text.bar}>
       <header className="re-stage-head">
         <h1>
-          <span className="sr-only">{shopInfo.wordmark} </span>긴 비누 한
-          덩이에서 고른 두께만큼 잘라 드려요.
+          <span className="sr-only">{shopInfo.wordmark} </span>향과 두께를
+          고르면 한 조각씩 잘라 드려요.
         </h1>
         <div>
           {step(-1, "앞 비누", ChevronLeft)}
@@ -50,7 +50,7 @@ export function CutStage({ soaps }: { soaps: SoapProduct[] }) {
         onSlide={slide}
       />
       <CutPanel linked soap={soap} cuts={cuts} cut={cut} onSlide={slide}>
-        <AddCut soap={soap} cut={cut} />
+        <AddCut cut={cut} />
       </CutPanel>
     </section>
   );

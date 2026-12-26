@@ -22,9 +22,10 @@ export function SampleCheckout() {
     cart: shopper ? s.cart.load(shopper.id) : s.cart,
     cartActions: s.actions,
   }));
-  const { actions, pending } = useCheckout((s) => ({
+  const { actions, pending, error } = useCheckout((s) => ({
     actions: s.actions,
     pending: s.isSaving,
+    error: s.error,
   }));
   const hydrated = useHydrated();
   const [agreed, setAgreed] = useState(!shopInfo.exchange);
@@ -32,7 +33,7 @@ export function SampleCheckout() {
   if (!cart.data.items.length)
     return (
       <main className="shop-section re-checkout">
-        <h1 className="shop-page-title">주문서</h1>
+        <h1 className="shop-page-title">견본 주문서</h1>
         <div className="shop-empty">
           <p>담은 상품이 없어요.</p>
           <Button asChild>
@@ -46,7 +47,7 @@ export function SampleCheckout() {
       <Link href="/cart" className="re-more">
         {text.cart}로 돌아가기
       </Link>
-      <h1 className="shop-page-title">주문서</h1>
+      <h1 className="shop-page-title">견본 주문서</h1>
       <OrderLines items={cart.data.items} shippingFee={cart.data.shippingFee} />
       <form
         className="re-form"
@@ -59,9 +60,14 @@ export function SampleCheckout() {
           await cartActions.refresh();
         }}
       >
-        <h2>배송지</h2>
+        <h2>배송지 (선택)</h2>
+        <p className="re-note">
+          입력한 배송지는 저장하지 않습니다. 비워 두셔도 됩니다.
+        </p>
         <AddressFields />
         <CutAgreement agreed={agreed} onChange={setAgreed} />
+        <p className="re-note">{text.sampleOrder}</p>
+        {error && <p role="alert">{error}</p>}
         <Button
           className="re-wide"
           type="submit"
@@ -71,11 +77,8 @@ export function SampleCheckout() {
             cart.data.items.some((line) => !line.purchasable)
           }
         >
-          {cart.data.totalLabel} 주문하기
+          {cart.data.totalLabel} 견본 주문 체험하기
         </Button>
-        <p className="re-note">
-          {text.sampleOrder} 적은 배송지는 저장하지 않아요.
-        </p>
       </form>
     </main>
   );

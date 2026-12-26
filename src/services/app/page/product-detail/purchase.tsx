@@ -118,14 +118,14 @@ export function Purchase({
             disabled={blocked}
             onClick={() => void submit(false)}
           >
-            장바구니
+            장바구니 담기
           </Button>
           <Button
             size="lg"
             disabled={blocked}
             onClick={() => void submit(true)}
           >
-            구매하기
+            담고 장바구니로
           </Button>
         </div>
       )}
@@ -138,7 +138,7 @@ export function Purchase({
       <div className="shop-buy-bar">
         <span>{formatPriceFrom(product.skus.map((item) => item.price))}</span>
         <Button size="lg" disabled={!canBuy} onClick={() => setOpen(true)}>
-          {canBuy ? "구매하기" : "품절"}
+          {canBuy ? "옵션·수량 선택" : "품절"}
         </Button>
       </div>
       <BottomSheet open={open} onOpenChange={setOpen}>

@@ -24,7 +24,14 @@ it("opens with the uncut bar so a slice can be bought before anything else", () 
   expect(stage.match(/re-segment/g)).toHaveLength(bar.length);
   for (const { name } of bar) expect(stage).toContain(name);
   expect(stage).toContain('role="slider"');
-  expect(stage).toMatch(/잘라서 담기|예약 담기/);
+  expect(stage).toContain("장바구니 담기");
+  // live에서는 이관한 견본 날짜를 숨기고, 공방이 입력한 제조일만 노출한다.
+  expect(stage).not.toContain("제조일");
+  bar[1].detail.bar!.sampleDate = false;
+  expect(render()).toContain("제조일");
+  expect(stage).toContain("100g당");
+  expect(stage).toContain("한 조각");
+  expect(stage).toContain(bar[1].detail.scent);
   // 관리자가 올린 사진과 진열이 그 뒤에 순서대로 나온다.
   const later = [...state.home.banners, ...state.home.collections].map(
     ({ title }) => html.lastIndexOf(`>${title}<`),

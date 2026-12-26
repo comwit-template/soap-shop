@@ -56,10 +56,7 @@ export function HomeContent() {
         <section className="re-block re-curing">
           <header>
             <h2>{text.curing}</h2>
-            <p>
-              6주를 다 채워야 단단해져요. 먼저 담아 두면 다 굳는 날에 잘라
-              보내요.
-            </p>
+            <p>{text.reservation}</p>
             <Link href="/making" className="re-more">
               {text.pages.making} 보기
             </Link>
@@ -79,8 +76,8 @@ export function HomeContent() {
           <div>
             <h2>{box.name}</h2>
             <p>
-              서로 다른 비누 셋을 골라 두께까지 정해 담아요. 상자는{" "}
-              {box.priceLabel}이에요.
+              서로 다른 비누 세 종류를 골라 조각마다 두께를 정할 수 있어요. 비누
+              세 조각 가격에 상자값 {box.priceLabel}을 더합니다.
             </p>
             <Link href="/cut" className="re-more">
               상자 채우기

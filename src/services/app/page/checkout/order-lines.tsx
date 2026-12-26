@@ -38,7 +38,7 @@ export function CutAgreement({
           checked={agreed}
           onCheckedChange={(checked) => onChange(checked === true)}
         />
-        손으로 잘라 무게가 조금 다를 수 있다는 것과 교환·반품 기준을 확인했어요.
+        수작업에 따른 무게 차이와 교환·반품 기준을 확인했습니다.
       </label>
     </div>
   );

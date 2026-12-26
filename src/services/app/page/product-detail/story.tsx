@@ -50,9 +50,9 @@ export function Story({ product }: { product: ProductView }) {
         </Split>
       )}
       {soap && cuts.length > 0 && (
-        <Split title="무게와 값">
+        <Split title="두께별 무게와 가격">
           <Table
-            columns={["두께", "무게", "값"]}
+            columns={["두께", "무게", "한 조각 가격"]}
             rows={cuts.map(({ cm, grams, sku }) => [
               `${cm}cm`,
               `${grams}g 이상`,
@@ -60,7 +60,7 @@ export function Story({ product }: { product: ProductView }) {
             ])}
           />
           <p className="re-note">
-            100g {formatMoney(soap.detail.bar.per100)}. {notice}
+            100g당 {formatMoney(soap.detail.bar.per100)}. {notice}
           </p>
         </Split>
       )}
@@ -119,21 +119,27 @@ function Section({ soap }: { soap: SoapProduct }) {
           {batch && (
             <>
               <div>
-                <dt>만든 날</dt>
+                <dt>제조일</dt>
                 <dd>{shortDate(batch.madeOn)}</dd>
               </div>
               <div>
-                <dt>다 굳는 날</dt>
+                <dt>숙성 완료일</dt>
                 <dd>
                   {shortDate(batch.readyOn)}
-                  {batch.curing && ` · ${batch.daysLeft}일 남았어요`}
+                  {batch.curing && ` · ${batch.daysLeft}일 남음`}
                 </dd>
               </div>
+              {batch.curing && (
+                <div>
+                  <dt>발송 예정일</dt>
+                  <dd>{shortDate(batch.sendOn, { weekday: true })}요일</dd>
+                </div>
+              )}
             </>
           )}
         </dl>
         <Link href="/cut" className="re-more">
-          다른 비누와 세 조각 상자로 담기
+          세 조각 상자 구성하기
         </Link>
       </div>
     </section>

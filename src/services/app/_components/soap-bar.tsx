@@ -210,13 +210,8 @@ export function SoapBar({
                   </span>
                   <span className="re-engraved">
                     <strong>{item.name}</strong>
-                    {batch && (
-                      <span>
-                        {shortDate(batch.madeOn)}
-                        <span className="sr-only">에 만듦</span>
-                      </span>
-                    )}
-                    <span>100g {formatMoney(bar.per100)}</span>
+                    {batch && <span>제조일 {shortDate(batch.madeOn)}</span>}
+                    <span>100g당 {formatMoney(bar.per100)}</span>
                     {label && (
                       <span lang="en" className="sr-only">
                         {label}

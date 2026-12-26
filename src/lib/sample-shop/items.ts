@@ -51,22 +51,22 @@ export const categories: { id: string; name: string; image?: string }[] = [
 ];
 
 export const detailNotice =
-  "손으로 잘라 무게와 결이 조금씩 달라요. 값은 가장 가벼운 조각의 무게로 정했어요.";
+  "손으로 자른 비누는 무게와 결이 조금씩 다릅니다. 두께별 최소 무게를 기준으로 가격을 정하고 100원 미만은 버립니다.";
 
 const care = [
   "젖은 손이나 거품망에 문질러 거품을 낸 뒤 물로 씻어 내세요.",
   "물이 빠지는 받침에 올려 두면 덜 무르고 오래 써요.",
-  "큰 조각은 반으로 잘라 하나씩 꺼내 쓰면 끝까지 단단해요.",
+  "큰 조각은 반으로 잘라 한쪽씩 쓰고 나머지는 건조한 곳에 보관하세요.",
   "자른 면이 하얗게 마르기도 해요. 비누가 마르며 생기는 가루라 물에 닿으면 사라져요.",
 ];
 const oil = {
   image: "material-oil.webp",
-  title: "기름은 올리브유가 가장 많아요",
-  text: "올리브유와 코코넛유, 시어버터를 녹여 한 틀에 붓습니다. 천천히 저어 낮은 온도에서 굳혀요.",
+  title: "올리브유와 코코넛유, 시어버터",
+  text: "세 가지 중 올리브유를 가장 많이 넣어요. 기름을 녹여 천천히 저은 뒤 낮은 온도에서 굳힙니다.",
 };
 const cosmetic = (ingredients: string): [string, string][] => [
   ["전성분", ingredients],
-  ["사용 기한", "만든 날부터 12개월, 연 뒤 6개월"],
+  ["사용 기한", "제조일로부터 12개월, 개봉 후 6개월"],
   ["화장품책임판매업자", "로우엣지 · 제0000호"],
   ["제조국", "대한민국"],
   [
@@ -84,7 +84,7 @@ export const items: SampleItem[] = [
     category: "soap",
     scent: "향 없음",
     description:
-      "흰 흙만 넣은 가장 단순한 비누. 거품이 잘고 고와요.\n향료를 넣지 않아 기름과 흙 냄새가 옅게 납니다.",
+      "향료 없이 백토를 넣어 만든 비누로, 거품이 잘고 고와요.\n기름과 흙 냄새가 옅게 납니다.",
     images: ["soap-kaolin.webp"],
     bar: { color: "#e2ddd2", grain: "plain", per100: 6800, madeDaysAgo: 58 },
     care,
@@ -105,7 +105,7 @@ export const items: SampleItem[] = [
     category: "soap",
     scent: "제라늄, 로즈우드",
     description:
-      "꼭두서니 뿌리로 낸 분홍. 붓는 동안 두 번 휘저어 물결을 남겼어요.\n제라늄의 풀 냄새 뒤로 나무 향이 따라옵니다.",
+      "제라늄의 싱그러운 풀 향과 로즈우드의 나무 향이 어우러져요.\n꼭두서니 뿌리로 분홍빛을 내고 반죽을 두 번 저어 물결무늬를 냈어요.",
     images: ["soap-madder.webp"],
     bar: { color: "#b8736c", grain: "swirl", per100: 7800, madeDaysAgo: 51 },
     care,
@@ -126,7 +126,7 @@ export const items: SampleItem[] = [
     category: "soap",
     scent: "유칼립투스, 라벤더",
     description:
-      "쪽 가루를 켜켜이 부어 짙은 데와 옅은 데가 번갈아 나와요.\n자르는 자리마다 켜의 굵기가 달라요.",
+      "유칼립투스의 시원한 향에 라벤더 꽃향을 더했어요.\n쪽잎 가루로 층을 내서 자르는 위치에 따라 줄무늬의 굵기가 달라요.",
     images: ["soap-indigo.webp"],
     bar: {
       color: "#4e6580",
@@ -140,7 +140,7 @@ export const items: SampleItem[] = [
       {
         image: "material-root.webp",
         title: "쪽은 두 번에 나눠 넣어요",
-        text: "처음에는 옅게, 굳기 시작하면 짙게. 그 사이의 시간이 켜가 됩니다.",
+        text: "쪽잎 가루를 조금 넣은 반죽이 굳기 시작할 때 짙은 반죽을 한 번 더 부어요.",
       },
       oil,
     ],
@@ -153,7 +153,7 @@ export const items: SampleItem[] = [
     category: "soap",
     scent: "향 없음",
     description:
-      "쌀겨를 볶아 넣어 표면에 작은 알갱이가 보여요.\n볶은 곡물 냄새가 은은하게 납니다.",
+      "볶은 쌀겨를 갈아 넣어 손끝에 고운 알갱이가 느껴져요.\n볶은 곡물 냄새가 은은하게 납니다.",
     images: ["soap-rice.webp"],
     bar: { color: "#cdb994", grain: "fleck", per100: 6900, madeDaysAgo: 65 },
     care,
@@ -174,7 +174,7 @@ export const items: SampleItem[] = [
     category: "soap",
     scent: "쑥, 시더우드",
     description:
-      "말린 쑥을 갈아 넣은 풀색 비누. 시간이 지나면 갈색이 조금씩 돌아요.\n쑥 냄새에 마른 나무 향을 더했어요.",
+      "말린 쑥잎을 갈아 넣어 시간이 지나면 풀빛이 갈색으로 조금씩 변해요.\n쑥 냄새에 마른 나무 향을 더했어요.",
     images: ["soap-mugwort.webp"],
     bar: {
       color: "#838a66",
@@ -201,7 +201,7 @@ export const items: SampleItem[] = [
     category: "soap",
     scent: "오렌지, 정향",
     description:
-      "풋감을 짜 낸 물로 반죽해 붉은 갈색이 돌아요.\n오렌지 껍질과 정향 향이 납니다.",
+      "풋감 즙으로 반죽해 숙성할수록 갈색이 짙어져요.\n상큼한 오렌지 껍질 향에 정향의 알싸한 향이 섞여요.",
     images: ["soap-persimmon.webp"],
     bar: {
       color: "#a5683f",
@@ -249,7 +249,7 @@ export const items: SampleItem[] = [
     category: "soap",
     scent: "베티베르",
     description:
-      "황토와 백토를 번갈아 부어 땅의 단면처럼 켜가 생겨요.\n비 온 뒤 흙 냄새에 가까운 베티베르 향이에요.",
+      "비 온 뒤 흙냄새를 닮은 베티베르 향이 납니다.\n황토와 백토를 번갈아 부어 한 겹씩 굳혔어요.",
     images: ["soap-ochre.webp"],
     bar: {
       color: "#be9253",
@@ -275,7 +275,7 @@ export const items: SampleItem[] = [
     label: "Offcuts",
     category: "beside",
     price: 9800,
-    scent: "그때그때 달라요",
+    scent: "조각마다 다른 향",
     description:
       "덩이의 양 끝과 자르다 남은 조각을 종이봉투에 모았어요.\n색과 모양은 고를 수 없어요. 거품망에 넣어 쓰기 좋아요.",
     images: ["offcuts.webp"],
@@ -306,7 +306,7 @@ export const items: SampleItem[] = [
     price: 2500,
     box: true,
     description:
-      "서로 다른 비누 세 조각을 나란히 담는 종이 상자.\n조각마다 두께를 따로 고를 수 있어요.",
+      "서로 다른 비누 세 조각을 담는 종이 상자입니다. 비누 가격은 별도입니다.\n조각마다 두께를 따로 고를 수 있어요.",
     images: ["box-of-three.webp"],
     facts: [
       ["크기", "가로 17cm, 세로 9cm, 높이 6.5cm"],
@@ -340,27 +340,27 @@ export const banners: {
     image: "hand-pour.webp",
     alt: "긴 나무틀에 묽은 비누 반죽을 붓는 두 손",
     title: "붓기",
-    text: "1미터짜리 나무틀에 한 번에 붓습니다. 한 틀이 비누 한 덩이예요.",
+    text: "길이 1m의 나무틀에 한 번에 부어 비누 한 덩이를 만듭니다.",
   },
   {
     image: "hand-turn.webp",
     alt: "선반에 놓인 긴 비누 덩이를 돌려 놓는 두 손",
-    title: "굳히기",
-    text: "6주 동안 그늘에 두고 일주일마다 돌려 놓아요.",
+    title: "숙성",
+    text: "그늘에서 6주 동안 숙성하며 일주일에 한 번씩 뒤집습니다.",
     href: "/making",
   },
   {
     image: "hand-cut.webp",
     alt: "팽팽한 철사로 비누 덩이를 자르는 두 손",
     title: "자르기",
-    text: "주문이 들어오면 고른 두께에 철사를 대고 자릅니다.",
+    text: "주문하신 두께에 맞춰 비누를 와이어로 자릅니다.",
     href: "/cut",
   },
   {
     image: "wrap.webp",
     alt: "비누 조각을 얇은 종이로 감싸 끈으로 묶는 두 손",
-    title: "싸기",
-    text: "얇은 종이 한 장으로 싸고 만든 날을 찍어 보냅니다.",
+    title: "포장",
+    text: "조각마다 얇은 종이로 싸고 제조일을 찍어 보냅니다.",
   },
 ];
 

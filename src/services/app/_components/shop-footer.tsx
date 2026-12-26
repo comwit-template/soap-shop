@@ -1,3 +1,4 @@
+import { sampleShop } from "@/lib/shop-mode";
 import Link from "next/link";
 import { shopInfo } from "@/lib/shop-info";
 import { storefrontText as text } from "@/lib/ui-text";
@@ -15,20 +16,28 @@ export function ShopFooter() {
         <Link href="/making">{text.pages.making}</Link>
         <Link href="/account/orders">{text.pages.orders}</Link>
       </nav>
-      <p>
-        <a href={`mailto:${shopInfo.email}`}>{shopInfo.email}</a>
-        <br />
-        {[shopInfo.phone, shopInfo.hours].filter(Boolean).join(" · ")}
-      </p>
-      <p>
-        {shopInfo.company} · 대표 {shopInfo.owner} · 사업자등록번호{" "}
-        {shopInfo.businessNumber}
-        <br />
-        통신판매업 {shopInfo.mailOrderNumber} · 화장품책임판매업{" "}
-        {shopInfo.cosmeticsNumber}
-        <br />
-        {shopInfo.address}
-      </p>
+      {sampleShop ? (
+        <p>
+          {shopInfo.company} · {shopInfo.hours}
+        </p>
+      ) : (
+        <>
+          <p>
+            <a href={`mailto:${shopInfo.email}`}>{shopInfo.email}</a>
+            <br />
+            {[shopInfo.phone, shopInfo.hours].filter(Boolean).join(" · ")}
+          </p>
+          <p>
+            {shopInfo.company} · 대표 {shopInfo.owner} · 사업자등록번호{" "}
+            {shopInfo.businessNumber}
+            <br />
+            통신판매업 {shopInfo.mailOrderNumber} · 화장품책임판매업{" "}
+            {shopInfo.cosmeticsNumber}
+            <br />
+            {shopInfo.address}
+          </p>
+        </>
+      )}
     </footer>
   );
 }

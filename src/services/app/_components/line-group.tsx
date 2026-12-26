@@ -22,8 +22,12 @@ type Line = {
 };
 
 /** 두께와 가장 가벼운 무게, 예약이면 보내는 날. 좁은 칸에서도 날짜와 무게의 가운데가 끊기지 않는다. */
-function cutNote({ cm, grams, sendOn }: CutPiece) {
-  return [`${cm}cm`, `${grams}g 이상`, sendOn && `${shortDate(sendOn)} 예약`]
+function cutNote({ cm, grams, sendOn }: CutPiece, sample: boolean) {
+  return [
+    `${cm}cm`,
+    `${grams}g 이상`,
+    sendOn && `${shortDate(sendOn)} ${sample ? "발송 예시" : "발송 가능"}`,
+  ]
     .filter(Boolean)
     .map((text) => text.replaceAll(" ", "\u00a0"))
     .join(" · ");
@@ -34,8 +38,10 @@ export function LineGroups<T extends Line>({
   lines,
   after,
   afterBox,
+  sample = false,
 }: {
   lines: T[];
+  sample?: boolean;
   /** 수량처럼 줄마다 붙는 것. */
   after?(line: T): ReactNode;
   afterBox?(box: string, lines: T[]): ReactNode;
@@ -51,7 +57,7 @@ export function LineGroups<T extends Line>({
               <SoapFace image={line.image} look={line.cut} />
               <div>
                 <h2>{line.name}</h2>
-                {line.cut && <p>{cutNote(line.cut)}</p>}
+                {line.cut && <p>{cutNote(line.cut, sample)}</p>}
                 {after?.(line)}
               </div>
               <strong>{formatMoney(line.unitPrice * line.quantity)}</strong>
@@ -68,7 +74,7 @@ export function LineGroups<T extends Line>({
               <h2>{holder.name}</h2>
               {pieces.map((line) => (
                 <p key={line.skuId}>
-                  {line.name} {line.cut && cutNote(line.cut)}
+                  {line.name} {line.cut && cutNote(line.cut, sample)}
                 </p>
               ))}
               {afterBox?.(box, group)}
@@ -94,8 +100,8 @@ export function ShipNote({ lines }: { lines: Line[] }) {
   if (!sendOn) return null;
   return (
     <p className="re-ship">
-      굳는 중인 비누가 있어요. 다 굳는 날에 맞춰{" "}
-      <b>{shortDate(sendOn, { weekday: true })}요일</b>에 모두 함께 보내요.
+      <b>{shortDate(sendOn, { weekday: true })}요일 발송 예정</b>
+      {lines.length > 1 && " · 모든 상품을 이날 함께 보냅니다."}
     </p>
   );
 }

@@ -34,9 +34,9 @@ export function CureChart({
     <div style={{ "--today": at(today, from, to) } as CSSProperties}>
       {legend && (
         <p className="re-legend" aria-hidden="true">
-          <span>만든 날</span>
+          <span>제조일</span>
           <span>오늘 {shortDate(today)}</span>
-          <span>다 굳는 날</span>
+          <span>숙성 완료일</span>
         </p>
       )}
       <ul className="re-chart">
@@ -55,19 +55,26 @@ export function CureChart({
               }
             >
               <Link href={`/products/${soap.id}`}>
-                <b>{soap.name}</b>
+                <b>
+                  {soap.name}
+                  {batch.curing && (
+                    <small className="block text-sm font-normal">
+                      숙성까지 {batch.daysLeft}일
+                    </small>
+                  )}
+                </b>
                 <span className="re-track" aria-hidden="true">
                   <i />
                 </span>
                 <span>
-                  {shortDate(batch.madeOn)}에 만듦
+                  제조일 {shortDate(batch.madeOn)}
                   <br />
-                  {batch.curing ? (
-                    <strong>
-                      {shortDate(batch.readyOn)}까지 {batch.daysLeft}일
-                    </strong>
-                  ) : (
-                    "다 굳음"
+                  숙성 완료일 {shortDate(batch.readyOn)}
+                  {batch.curing && (
+                    <>
+                      <br />
+                      <strong>발송 예정일 {shortDate(batch.sendOn)}</strong>
+                    </>
                   )}
                 </span>
               </Link>

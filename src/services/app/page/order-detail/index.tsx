@@ -36,9 +36,10 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       </p>
       <LineGroups
         lines={order.items}
+        sample={order.status === "sample"}
         after={(item) => <p>{item.quantity}개</p>}
       />
-      <ShipNote lines={order.items} />
+      {order.status !== "sample" && <ShipNote lines={order.items} />}
       <dl className="re-facts my-8">
         <div>
           <dt>상품 금액</dt>
@@ -49,7 +50,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           <dd>{order.shippingLabel}</dd>
         </div>
         <div>
-          <dt>총 결제금액</dt>
+          <dt>{order.status === "sample" ? "견본 주문 합계" : "주문 합계"}</dt>
           <dd>{order.totalLabel}</dd>
         </div>
         <div>

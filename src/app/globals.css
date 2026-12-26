@@ -394,7 +394,8 @@ button.re-solid:active {
   left: 12px;
   display: flex;
   flex-direction: column;
-  max-width: calc(var(--cut) * 100% - 16px);
+  width: calc(var(--cut) * 100% - 16px);
+  container-type: inline-size;
   overflow: hidden;
   font-size: 12px;
   line-height: 1.4;
@@ -402,6 +403,12 @@ button.re-solid:active {
   white-space: nowrap;
   color: var(--ink-on);
   transition: transform 0.5s var(--ease);
+}
+/* 얇은 조각에 다 들어가지 않는 정보는 아래 선택 영역에서 읽는다. */
+@container (width < 88px) {
+  .re-engraved > * {
+    opacity: 0;
+  }
 }
 .re-engraved strong {
   font-size: 14px;
@@ -885,6 +892,11 @@ button.re-solid:active {
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
+}
+.re-box-info {
+  margin: 4px var(--side) 0;
+  font-size: 14px;
+  color: var(--ink-soft);
 }
 .re-cut-page .re-bar {
   --h: clamp(220px, min(40svh, 27vw), 480px);
@@ -1806,15 +1818,10 @@ button.re-solid:active {
     background-repeat: repeat-y;
   }
   .re-stage-head {
-    position: absolute;
-    z-index: 1;
-    top: 18px;
-    right: 14px;
-    padding: 0;
+    padding: 4px var(--side) 16px;
   }
   .re-stage-head h1 {
-    font-size: 15px;
-    writing-mode: vertical-rl;
+    font-size: 14px;
   }
   .re-stage-head div {
     display: none;
@@ -1823,7 +1830,7 @@ button.re-solid:active {
     --h: 64vw;
     --length: calc(var(--h) * 0.8333);
     overflow: visible;
-    padding: 0 0 12px var(--side);
+    padding: 0 0 12px calc((100vw - var(--h) - 48px) / 2);
     cursor: default;
   }
   .re-upright ul {
@@ -1831,7 +1838,7 @@ button.re-solid:active {
     width: var(--h);
   }
   .re-upright .re-segment {
-    scroll-margin: 70px 0 210px; /* 아래에 붙은 칸과 하단 탭의 높이 */
+    scroll-margin: 70px 0 233px; /* 아래에 붙은 칸과 하단 탭의 높이 */
     width: var(--h);
     height: var(--length);
   }
@@ -1891,7 +1898,7 @@ button.re-solid:active {
   .re-upright .re-engraved {
     top: 12px;
     left: calc(var(--h) * 0.08);
-    max-width: none;
+    width: 88%;
     font-size: 12px;
   }
   .re-upright .re-engraved strong {
@@ -2017,8 +2024,15 @@ button.re-solid:active {
   .re-stage .re-panel h2 {
     font-size: 18px;
   }
-  .re-stage :is(.re-scent, .re-about),
-  .re-stage .re-cure:not([data-curing]) {
+  .shop-purchase-actions > [class*="h-10"] {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  .re-stage .re-scent {
+    margin-top: 3px;
+    font-size: 13px;
+  }
+  .re-stage .re-about {
     display: none;
   }
   .re-stage .re-cure {
@@ -2033,9 +2047,10 @@ button.re-solid:active {
     display: flex;
     grid-row: 1;
     grid-column: 2;
-    align-items: baseline;
-    justify-content: flex-end;
-    gap: 10px;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
     font-size: 13px;
   }
   .re-stage .re-buy strong {
@@ -2046,6 +2061,8 @@ button.re-solid:active {
     gap: 0;
   }
   .re-stage .re-cuts button {
+    min-width: 0;
+    font-size: 13px;
     height: 46px;
     padding: 0;
     justify-content: center;
@@ -2055,7 +2072,7 @@ button.re-solid:active {
   }
   .re-stage .re-buy [class*="h-10"] {
     height: 46px;
-    padding-inline: 20px;
+    padding-inline: 12px;
     font-size: 15px;
   }
 
@@ -2156,15 +2173,16 @@ button.re-solid:active {
   .re-slot,
   .re-slot[data-full] {
     display: grid;
-    grid-template: 46px / 40px;
+    grid-template: 46px / min(10vw, 40px);
     flex: none;
-    width: 40px;
+    width: min(10vw, 40px);
     min-height: 46px;
   }
   .re-slot :is(p, .re-remove) {
     display: none;
   }
   .re-tray-sum {
+    min-width: 0;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 4px 10px;

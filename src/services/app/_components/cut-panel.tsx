@@ -2,30 +2,21 @@
 import type { ReactNode } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { batchOf } from "@/lib/commerce";
+import { batchOf, formatMoney } from "@/lib/commerce";
 import { shortDate } from "@/lib/kst";
 import { sampleShop } from "@/lib/shop-mode";
 import { Button } from "@/lib/components/ui/button";
 import type { Cut, SoapProduct } from "./use-cut";
 
 /** 다 굳었는지, 언제 보내는지 한 줄. 굳는 중이면 보내는 날을 적는다. */
-export function CureLine({ soap }: { soap: SoapProduct }) {
-  const batch = batchOf(soap.detail.bar, { live: !sampleShop });
+function CureLine({ batch }: { batch: ReturnType<typeof batchOf> }) {
   if (!batch) return null;
   return (
     <p className="re-cure" data-curing={batch.curing || undefined}>
-      {!batch.curing ? (
-        <>{shortDate(batch.madeOn)}에 만들어 다 굳은 비누예요.</>
-      ) : batch.sendOn === batch.readyOn ? (
-        <>
-          <b>{shortDate(batch.sendOn, { weekday: true })}요일</b>에 다 굳어요.
-          그날 잘라 보내요.
-        </>
+      {batch.curing ? (
+        <b>예약 · {shortDate(batch.sendOn)} 발송 예정</b>
       ) : (
-        <>
-          <b>{shortDate(batch.readyOn)}</b>에 다 굳어요.{" "}
-          <b>{shortDate(batch.sendOn, { weekday: true })}요일</b>에 잘라 보내요.
-        </>
+        "숙성 완료 · 주문 다음 평일 발송"
       )}
     </p>
   );
@@ -37,7 +28,7 @@ export function CutPrice({ cut }: { cut: Cut | undefined }) {
     <p aria-live="polite">
       {cut ? (
         <>
-          <span>{cut.grams}g 이상</span>
+          <span>한 조각 {cut.grams}g 이상</span>
           <strong>{cut.sku.priceLabel}</strong>
         </>
       ) : (
@@ -64,7 +55,8 @@ export function CutPanel({
   onSlide(cm: number): void;
   children?: ReactNode;
 }) {
-  const { name, detail, description } = soap;
+  const { name, detail } = soap;
+  const batch = batchOf(detail.bar, { live: !sampleShop });
   return (
     <div className="re-panel">
       <div className="re-panel-name">
@@ -76,8 +68,11 @@ export function CutPanel({
           <h1>{name}</h1>
         )}
         {detail.scent && <p className="re-scent">{detail.scent}</p>}
-        <p className="re-about">{description.split("\n")[0]}</p>
-        <CureLine soap={soap} />
+        <p className="re-about">
+          100g당 {formatMoney(detail.bar.per100)}
+          {batch && <> · 제조일 {shortDate(batch.madeOn)}</>}
+        </p>
+        <CureLine batch={batch} />
       </div>
       <div className="re-cuts" role="group" aria-label="두께">
         {cuts.map((item) => (

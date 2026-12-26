@@ -55,7 +55,7 @@ export function BoxMaker() {
   const home = useCatalog((s) => s.home.suspend().data);
   const soaps = (home?.bar ?? []).filter(isSoap);
   if (!home?.box || soaps.length < BOX_PIECES)
-    return <EmptyState title="지금은 상자를 팔지 않아요." />;
+    return <EmptyState title="지금은 세 조각 상자를 주문할 수 없습니다." />;
   return <Maker soaps={soaps} box={home.box} />;
 }
 
@@ -82,6 +82,9 @@ function Maker({ soaps, box }: { soaps: SoapProduct[]; box: ProductView }) {
     <>
       <div className="re-cut-side">
         <h1 className="shop-page-title">{text.pages.cut}</h1>
+        <p className="re-box-info">
+          서로 다른 비누 3종 · 합계에 상자값 {box.priceLabel} 포함
+        </p>
         <SoapBar
           soaps={soaps}
           soap={soap}
@@ -115,7 +118,7 @@ function Maker({ soaps, box }: { soaps: SoapProduct[]; box: ProductView }) {
               : same
                 ? "이 두께로 바꾸기"
                 : pieces.length === BOX_PIECES
-                  ? "상자가 다 찼어요"
+                  ? "세 조각 선택 완료"
                   : "상자에 넣기"}
           </Button>
         </CutPanel>
@@ -225,8 +228,7 @@ function Tray({
         </p>
         {sendOn && (
           <p className="re-note">
-            다 굳는 날에 맞춰 {shortDate(sendOn, { weekday: true })}요일에 함께
-            보내요.
+            {shortDate(sendOn, { weekday: true })}요일 발송 예정
           </p>
         )}
         {done ? (
@@ -254,9 +256,9 @@ function Tray({
             }}
           >
             {boxSku.available < 1
-              ? "상자가 품절이에요"
+              ? "상자 품절"
               : left > 0
-                ? `${left}조각 남았어요`
+                ? `${left}조각 더 선택`
                 : "상자 담기"}
           </Button>
         )}

@@ -15,7 +15,7 @@ export function SoapDetail({
   mobile: boolean;
 }) {
   const { cuts, cut, slide } = useCut([soap], soap.id);
-  const add = <AddCut soap={soap} cut={cut} />;
+  const add = <AddCut cut={cut} />;
   return (
     <>
       <section className="re-solo re-stone" aria-label="두께로 자르기">

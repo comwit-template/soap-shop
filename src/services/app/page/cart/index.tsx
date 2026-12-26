@@ -113,17 +113,17 @@ function CartItems({ userId }: { userId: string }) {
             <dd>{cart.shippingFee ? formatMoney(cart.shippingFee) : "무료"}</dd>
           </div>
           <div>
-            <dt>모두</dt>
+            <dt>합계</dt>
             <dd>{cart.totalLabel}</dd>
           </div>
         </dl>
         {state.busy || cart.items.some((item) => !item.purchasable) ? (
           <Button size="lg" disabled>
-            주문하기
+            주문서 작성
           </Button>
         ) : (
           <Button size="lg" asChild>
-            <Link href="/checkout">주문하기</Link>
+            <Link href="/checkout">주문서 작성</Link>
           </Button>
         )}
         {shopInfo.exchange && <p className="re-note">{shopInfo.exchange}</p>}
@@ -156,5 +156,5 @@ function Remove({
 }
 
 const SoldOut = () => (
-  <span className="text-destructive">품절이거나 재고가 모자라요</span>
+  <span className="text-destructive">품절이거나 재고가 부족합니다.</span>
 );

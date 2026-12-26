@@ -193,7 +193,7 @@ export const sampleOrders: CustomerOrdersAPI & {
         name: "",
         phone: "",
         postalCode: "",
-        address: "견본 주문은 배송하지 않아요.",
+        address: "견본 주문은 배송하지 않습니다.",
         detail: "",
         memo: "",
       },
