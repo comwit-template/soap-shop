@@ -31,13 +31,13 @@ function tile(index: number, size: number) {
   };
 }
 
-/** 비누 색 위에서 잘 읽히는 글자색. */
+/** 비누 색 위에서 잘 읽히는 글자색. 덩이 사진의 그늘을 곱해 색이 조금 어두워지므로 문턱을 0.179보다 높게 둔다. */
 function inkOn(color: string) {
   const [r, g, b] = [1, 3, 5].map((at) => {
     const value = parseInt(color.slice(at, at + 2), 16) / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "#12110f" : "#fffdf8";
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? "#12110f" : "#fffdf8";
 }
 
 /**
